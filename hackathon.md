@@ -2,22 +2,22 @@
 
 - **Project:** Aloud
 - **Event:** Build Break
-- **What it does:** An oral exam for anything you are learning: you explain a topic by voice or by typing, an AI examiner checks each idea against a word-for-word quote from what you said, and you get a receipt that quotes you.
+- **What it does:** An oral exam for whatever you are studying: you pick a sample or paste your notes, explain the topic by voice or by typing, and an AI examiner marks each idea on a word-for-word quote from what you said. The receipt shows your words with the marks on them.
 - **Live app:** not deployed
 - **Repo:** none
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
-- **Components:** @convex-dev/static-hosting
+- **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
 - **Partner stack:** convex, assemblyai
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, realtime queries, registered component
 - **Auth:** none
-- **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (the examiner, on Groq, tried in that order); assemblyai-stt-3-7-realtime-agent (speech-to-text)
+- **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (on Groq, tried in that order; they mark answers and write exams from notes); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-18T16:34:51Z
+- **Last updated:** 2026-12-18T17:34:21Z
 
 ## Partner evidence
 
-- **Convex:** schema, queries, mutations, actions, scheduled examiner runs, live subscriptions and the static-hosting component (`convex/schema.ts`, `convex/sessions.ts`, `convex/live.ts`, `convex/judge.ts`, `convex/convex.config.ts`, `src/pages/SessionPage.tsx`)
+- **Convex:** schema, queries, mutations, actions, scheduled examiner runs, live subscriptions, and two components: static hosting, and the rate limiter that caps the daily AI allowance (`convex/schema.ts`, `convex/sessions.ts`, `convex/exams.ts`, `convex/live.ts`, `convex/judge.ts`, `convex/usage.ts`, `convex/convex.config.ts`, `src/pages/SessionPage.tsx`)
 - **AssemblyAI:** streaming speech-to-text. A Convex action makes a one-minute token and the browser streams microphone audio to the realtime API (`convex/voice.ts`, `src/lib/voice.ts`, `public/pcm-worklet.js`). Run against the live service with a test recording (`scripts/speech-probe.mjs`).
 
 ## Log
@@ -57,3 +57,13 @@ rejecting, so the examiner now has to say whether a mistake is asserted or
 rejected, and rejected ones are dropped (`convex/lib/prompt.ts`,
 `convex/lib/judging.ts`). All three models pass all nine. Each examiner run also
 logs what is left of Groq's free allowance (`convex/lib/llm.ts`).
+
+### 2026-12-18 - 5359f95
+Learners can be examined on their own notes. The examiner writes the exam, and
+each idea on its marking sheet must point at a passage of the notes that the
+code finds there (`convex/exams.ts`, `convex/lib/builder.ts`). Each exam has its
+own page and link (`src/pages/ExamPage.tsx`). The pages were rebuilt so the
+examiner's marks are drawn on the learner's own words, and a receipt can be
+played back (`src/components/Marked.tsx`, `src/lib/playback.ts`). Convex's rate
+limiter component caps the free AI allowance at 240 marked answers and 40
+written exams a day (`convex/usage.ts`). 94 tests pass. Nothing is uploaded yet.

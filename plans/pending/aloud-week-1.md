@@ -4,9 +4,9 @@ Deadline: **Monday 21 December 2026, 11:59 AM** in UTC+4. Submit at buildbreak.s
 
 ## What we are building
 
-Aloud is an oral exam for anything you are learning. You pick a topic, explain it by voice or by typing, and an AI examiner checks each idea against what you said. Anyone with the link can watch it happen live. At the end you get a receipt that quotes your own words for every idea you proved.
+Aloud is an oral exam for whatever you are studying. You pick a sample or paste your own notes, explain the topic by voice or by typing, and an AI examiner marks each idea against what you said. Anyone with the link can watch it happen live. At the end you get a receipt: your own words with the examiner's marks on them.
 
-The claim that sets it apart: a verdict only counts when the backend finds its quote, word for word, in what you said.
+The claim that sets it apart: a verdict only counts when the backend finds its quote, word for word, in what you said. The same rule guards an exam made from notes: an idea only goes on the marking sheet when its passage is found in the notes.
 
 ## Phases
 
@@ -53,8 +53,10 @@ Nothing new. Submit before 11:59 AM.
 ### If time runs short, cut in this order
 
 1. The examiner reading its questions aloud (not started)
-2. Paste a link (3.3)
-3. The replay animation (3.4)
+2. Paste a link (3.3). Pasting notes already works, so only fetching a link is left to cut
+3. Error reporting with Sentry (3.5)
+
+The replay (3.4) was third on this list. It was finished on 18 December, so it is no longer a candidate.
 
 ## Decision log
 
@@ -75,6 +77,13 @@ Nothing new. Submit before 11:59 AM.
 | Hosting | Convex serves the site, if step 1.4 passes | One fewer service. GitHub Pages is the fallback |
 | Licence | Apache 2.0, kept from the Convex starter | The starter's own files carry it. MIT was the first idea; the builder can still choose |
 | Git | Work on the `week-1` branch, commits on this PC only until the builder approves a push | Agreed on 18 December |
+| The look | A marked exam script: a white page, one typeface (Atkinson Hyperlegible Next, Open Font License) and three highlighter colours with fixed meanings. Green is explained, yellow is only mentioned, pink is a mistake. No other colour, no cards, badges or decoration | On 18 December the builder asked for the generic AI-made look to go. The marks are the product, so they are the only thing on the page that draws the eye |
+| The Taste skill | Its design rules were read and followed by hand. It was not installed | The builder suggested it. Its package runs its own scripts, one of them automatically at the end of every turn, and running files from an unreviewed source was not worth it when the rules themselves could be read |
+| An exam from your own material | Paste 200 to 8,000 characters of notes, or name a topic. With notes, every idea must point at a passage the code finds in them, and an exam with fewer than three such ideas is not made | Three samples do not make a tool someone returns to. The passage rule keeps the exam honest: it cannot test what the notes do not say |
+| Exam addresses | Each exam has its own address, separate from the address of one sitting | So an exam can be sent to someone else to take, and a learner can see their earlier attempts |
+| Daily limits | 240 marked answers and 40 written exams a day, shared by all visitors, counted by Convex's rate limiter component | Groq's free tier allows about 300 answers a day across the three models. A cap below that means a visitor is told when to come back, instead of an exam hanging on a refused request |
+| The example on the home page | One real examiner run, recorded by `npx convex run probe:example`, shown unedited and labelled as an example | A made-up result on the page that asks to be trusted would undo the point of the app |
+| Playback | Typed answers play at a steady pace. Spoken ones play at one and a half times the speed they were said, with silences cut to half a second. With reduced motion on, whole answers appear instead | Watching the marks land on the words is the clearest way to show what the examiner did |
 
 ## Before the first push
 
@@ -85,7 +94,8 @@ The first commits were saved under a placeholder identity, because the builder's
 
 ## Not yet specified
 
-- The numbers for the daily usage limits. What was measured on 18 December, from the allowance Groq reports with each reply: each of the three models allows 100 requests a day and 8,000 tokens a minute, and one judgement uses about 1,400 tokens. So one model can judge about five answers a minute, and all three together about 300 answers a day, which is about 100 full exams. The allowance refills gradually, one request every 14 minutes or so for each model. Still to decide: how that is shared out between visitors, and what the page says when it runs out.
+- The daily usage limits are decided (see the decision log). What they rest on, measured on 18 December from the allowance Groq reports with each reply: each of the three models allows 100 requests a day and 8,000 tokens a minute, and one judgement uses about 1,400 tokens. So one model can judge about five answers a minute, and all three together about 300 answers a day, which is about 100 full exams. The allowance refills gradually, one request every 14 minutes or so for each model. Still open: the limits are shared by everyone, so one heavy visitor can use up the day. A fair share for each visitor needs some way to tell visitors apart, and Aloud has no accounts.
+- What ReExplain does. It turned up in one search and its page has not been read. That has to happen before the README compares Aloud with it (step 3.6).
 - Whether Convex's hosting serves a session link opened directly. The component's guide says it does (an address with no file ending falls back to the app's index page). The hosted test in step 1.4 confirms it.
 - The size and contents of the answer set for the accuracy measurement.
 - The script for the demo video.
@@ -101,12 +111,20 @@ The first commits were saved under a placeholder identity, because the builder's
 
 | Step | Status |
 | --- | --- |
-| 1.1 Project, backend, rules | Done 18 December. 56 tests pass |
+| 1.1 Project, backend, rules | Done 18 December. 94 tests pass, up from 56 at the first version |
 | 1.2 Examiner answers | Passed 18 December. `npx convex run probe:examiner`: all three models answered in the strict format on the first try, in 1.1 to 1.8 seconds each. The first two gave exactly the expected verdicts |
 | 1.3 Speech to text | Passed 18 December. `scripts/speech-probe.mjs`: 62 of 62 words of the test recording came back, the first words after 1.7 seconds. A two-minute answer (`--repeat=5`) came back whole, 310 of 310 words, so an answer can outlast the one-minute token |
 | 1.4 Site online | Set up 18 December with Convex's static-hosting component. The upload to a public address waits for the builder's go-ahead |
 | 2.1 Typed exam | Done 18 December, a day early. With the real examiner: a three-answer exam reached 5 of 5 with exact quotes, and a planted mistake was caught and quoted |
 | 2.2 Spoken answer | Works in the browser with the test recording played in place of a microphone: live words, 4 of 5 ideas proven, receipt. A refused microphone shows a clear message and offers typing. Still to do: the builder tries it with a real microphone, in Chrome or Edge, because the Claude app's built-in browser blocks microphones |
-| 2.3 Watch view | Done 18 December, including verdicts and the follow-up question |
+| 2.3 Watch view | Done 18 December, including verdicts and the follow-up question. Checked again on the rebuilt pages: a second browser with no key saw the typed words and the yellow hints as they arrived |
 | 2.4 Tune the examiner | Done 18 December. Nine trick answers pass on all three models (`npx convex run probe:tricks`), after one fix: a myth the learner rejects is no longer held against them. A wider set of answers across all three topics belongs to step 3.2 |
-| 3.1 to 3.7 | Not started |
+| 3.1 Daily usage limits | Done 18 December, two days early. Two tests prove that the next exam or answer is refused once the day is used up, with a message that says when to come back (`tests/exams.test.ts`) |
+| 3.2 Measured accuracy | Not started |
+| 3.3 Paste a link | Pasting notes or naming a topic works (see the row below). Fetching a link with Firecrawl is not started, and needs the builder's Firecrawl key |
+| 3.4 Replay | Done 18 December, two days early. A receipt plays back in the browser. The code that follows the pace of a spoken answer is tested, but has not yet been watched with a real spoken exam |
+| 3.5 Sentry | Not started. Needs the builder's Sentry account |
+| 3.6 README and build log | The README was rewritten on 18 December and the build log is current. Naming ReExplain waits until its page has been read |
+| 3.7 Go live | Not started. Waits for the builder's go-ahead, GitHub name and no-reply address |
+| New: an exam from your own notes | Done 18 December. A live run wrote 5 ideas in about 3 seconds, and every passage was found in the notes. Sat in the browser through to a receipt that shows the passage for each missed idea |
+| New: the marked-script look, exam pages and history | Done 18 December. Checked in the browser at desktop and phone width: home, exam page, a live exam, the watch view, the receipt and its playback, and starting an exam with the keyboard alone. Not checked: the reduced-motion playback on a device with that setting on (its logic is covered by a test) |
