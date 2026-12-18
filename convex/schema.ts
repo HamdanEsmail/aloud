@@ -10,7 +10,8 @@ import {
 /**
  * The database.
  *
- * sessions  one oral exam: the marking sheet, the concept map, the verdicts
+ * exams     marking sheets the AI examiner wrote from a learner's own material
+ * sessions  one sitting of an exam: the marking sheet, the ideas, the verdicts
  * answers   what the learner said, one row per answer
  * timings   when each word was spoken, kept apart so normal reads stay small
  * captions  the words being spoken right now, updated a few times a second
@@ -20,11 +21,29 @@ import {
  * the map itself changes.
  */
 export default defineSchema({
+  /**
+   * An exam is a marking sheet that anyone with its link can sit. The notes it
+   * was made from are not kept: only the sheet, and the short passage each
+   * idea was taken from.
+   */
+  exams: defineTable({
+    rubric: rubricValidator,
+    /** Ideas the examiner proposed but could not find in the notes. */
+    dropped: v.number(),
+    /** Which model wrote the sheet. */
+    builtBy: v.string(),
+  }),
+
   sessions: defineTable({
     /** A secret held by the learner's browser. Needed to write; never returned. */
     ownerKey: v.string(),
     /** A copy of the marking sheet, so later edits never change an old receipt. */
     rubric: rubricValidator,
+    /**
+     * Which exam this is a sitting of: a sample's short name, or the id of a
+     * row in `exams`. It lets a learner sit the same exam again.
+     */
+    examKey: v.optional(v.string()),
     status: v.union(
       v.literal("answering"), // waiting for the learner
       v.literal("judging"), // the AI examiner is reading the answer

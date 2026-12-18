@@ -8,6 +8,10 @@ import { JUDGE_SCHEMA } from "./prompt";
  * So there is a chain of models: if one is busy or replies with something
  * unreadable, the next one is asked. Each model is first asked for a reply in
  * a strict shape, then in looser forms if it does not support that.
+ *
+ * The examiner has two jobs, and both go through `runModel`: marking an
+ * answer (`runJudge`), and writing a marking sheet from a learner's notes
+ * (see builder.ts).
  */
 
 /**
@@ -82,9 +86,24 @@ export type Attempt = {
   ms: number;
 };
 
-export type JudgeResult =
-  | { ok: true; output: JudgeOutput; model: string; attempts: Attempt[] }
+export type ModelResult<T> =
+  | { ok: true; output: T; model: string; attempts: Attempt[] }
   | { ok: false; attempts: Attempt[] };
+
+export type JudgeResult = ModelResult<JudgeOutput>;
+
+/** One question for the model, and how to read its reply. */
+export type ModelTask<T> = {
+  apiKey: string;
+  models: string[];
+  system: string;
+  user: string;
+  /** The reply shape, in JSON Schema, and a short name for it. */
+  schema: object;
+  schemaName: string;
+  /** Reads the reply. Null means it is unusable, and the next model is asked. */
+  parse: (raw: string) => T | null;
+};
 
 export function modelChain(override: string | undefined): string[] {
   const listed = (override ?? "")
@@ -97,12 +116,15 @@ export function modelChain(override: string | undefined): string[] {
 type Body = Record<string, unknown>;
 
 /** The same question in three forms, from most to least strict. */
-function requestBodies(model: string, system: string, user: string): Body[] {
+function requestBodies(
+  model: string,
+  task: Pick<ModelTask<unknown>, "system" | "user" | "schema" | "schemaName">,
+): Body[] {
   const base: Body = {
     model,
     // Groq's guidance for its reasoning models is to put every instruction in
     // the user message, so the rules and the transcript travel together.
-    messages: [{ role: "user", content: `${system}\n\n---\n\n${user}` }],
+    messages: [{ role: "user", content: `${task.system}\n\n---\n\n${task.user}` }],
     temperature: 0.2,
     max_completion_tokens: 2500,
   };
@@ -110,7 +132,7 @@ function requestBodies(model: string, system: string, user: string): Body[] {
     ...base,
     response_format: {
       type: "json_schema",
-      json_schema: { name: "verdicts", strict, schema: JUDGE_SCHEMA },
+      json_schema: { name: task.schemaName, strict, schema: task.schema },
     },
   });
   const plain: Body = { ...base, response_format: { type: "json_object" } };
@@ -161,16 +183,12 @@ function classify(status: number): Attempt["result"] {
   return "unreadable";
 }
 
-export async function runJudge(options: {
-  apiKey: string;
-  models: string[];
-  system: string;
-  user: string;
-}): Promise<JudgeResult> {
+/** Asks each model in turn until one gives a reply that `parse` accepts. */
+export async function runModel<T>(task: ModelTask<T>): Promise<ModelResult<T>> {
   const attempts: Attempt[] = [];
 
-  for (const model of options.models) {
-    for (const body of requestBodies(model, options.system, options.user)) {
+  for (const model of task.models) {
+    for (const body of requestBodies(model, task)) {
       const started = Date.now();
       let result: Attempt["result"];
       let status: number | undefined;
@@ -178,12 +196,12 @@ export async function runJudge(options: {
       let quota: Quota | undefined;
 
       try {
-        const reply = await callOnce(options.apiKey, body);
+        const reply = await callOnce(task.apiKey, body);
         status = reply.status;
         detail = reply.detail;
         quota = reply.quota;
-        const output = reply.content === null ? null : parseJudgeOutput(reply.content);
-        if (output && output.concepts.length > 0) {
+        const output = reply.content === null ? null : task.parse(reply.content);
+        if (output !== null) {
           attempts.push({ model, result: "ok", status, quota, ms: Date.now() - started });
           return { ok: true, output, model, attempts };
         }
@@ -201,6 +219,24 @@ export async function runJudge(options: {
     }
   }
   return { ok: false, attempts };
+}
+
+/** Marks an answer: the model must return a verdict for at least one idea. */
+export async function runJudge(options: {
+  apiKey: string;
+  models: string[];
+  system: string;
+  user: string;
+}): Promise<JudgeResult> {
+  return await runModel({
+    ...options,
+    schema: JUDGE_SCHEMA,
+    schemaName: "verdicts",
+    parse: (raw) => {
+      const output = parseJudgeOutput(raw);
+      return output && output.concepts.length > 0 ? output : null;
+    },
+  });
 }
 
 /** A sentence a learner can act on. Details stay in the logs. */

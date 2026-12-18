@@ -17,7 +17,25 @@ export const conceptValidator = v.object({
   detail: v.string(),
   /** Words that suggest the idea has come up, for the live "hearing this" hint. */
   signals: v.array(v.string()),
+  /**
+   * Only in exams made from pasted notes: the passage of the notes this idea
+   * was taken from, cut from the notes themselves. Hidden until the end.
+   */
+  source: v.optional(v.string()),
 });
+
+/**
+ * Where a marking sheet came from.
+ *
+ * sample  written by hand and shipped with Aloud
+ * notes   written by the AI examiner from notes a learner pasted
+ * topic   written by the AI examiner from a topic name alone
+ */
+export const originValidator = v.union(
+  v.literal("sample"),
+  v.literal("notes"),
+  v.literal("topic"),
+);
 
 export const misconceptionValidator = v.object({
   id: v.string(),
@@ -36,6 +54,8 @@ export const rubricValidator = v.object({
   sourceUrl: v.optional(v.string()),
   concepts: v.array(conceptValidator),
   misconceptions: v.array(misconceptionValidator),
+  /** Missing on the hand-written samples, which count as "sample". */
+  origin: v.optional(originValidator),
 });
 
 /**
@@ -100,6 +120,7 @@ export const timedWordValidator = v.object({
 export type Concept = Infer<typeof conceptValidator>;
 export type Misconception = Infer<typeof misconceptionValidator>;
 export type Rubric = Infer<typeof rubricValidator>;
+export type Origin = Infer<typeof originValidator>;
 export type ConceptStatus = Infer<typeof conceptStatusValidator>;
 export type ConceptState = Infer<typeof conceptStateValidator>;
 export type Flag = Infer<typeof flagValidator>;

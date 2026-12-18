@@ -93,7 +93,7 @@ console.log(
 const api = anyApi;
 const client = new ConvexHttpClient(backend);
 const ownerKey = randomBytes(24).toString("hex");
-const sessionId = await client.mutation(api.sessions.create, { topic: "vaccines", ownerKey });
+const sessionId = await client.mutation(api.sessions.create, { exam: "vaccines", ownerKey });
 
 let stream;
 try {

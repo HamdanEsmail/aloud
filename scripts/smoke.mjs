@@ -37,7 +37,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 console.log("services connected:", await client.query(api.health.check, {}));
 
-const sessionId = await client.mutation(api.sessions.create, { topic, ownerKey });
+const sessionId = await client.mutation(api.sessions.create, { exam: topic, ownerKey });
 console.log("session:", `/s/${sessionId}`);
 
 if (live) {

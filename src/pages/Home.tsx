@@ -36,7 +36,7 @@ export function Home() {
     setError(null);
     try {
       const ownerKey = newOwnerKey();
-      const sessionId = await create({ topic, ownerKey });
+      const sessionId = await create({ exam: topic, ownerKey });
       rememberOwnerKey(sessionId, ownerKey);
       navigate(`/s/${sessionId}`);
     } catch (problem) {

@@ -2,6 +2,8 @@ import { ConvexError } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { MAX_ROUNDS } from "./lib/limits";
+import type { Rubric } from "./lib/rubric";
+import { findSample } from "./lib/samples";
 
 /**
  * Small database helpers shared by the function files.
@@ -22,6 +24,23 @@ export async function ownedSession(
     throw new ConvexError("Only the person who started this session can do that.");
   }
   return session;
+}
+
+/**
+ * Finds an exam by its key: the short name of a sample, or the id of an exam
+ * the examiner wrote from someone's notes. Null when the key matches neither.
+ */
+export async function examFor(
+  ctx: QueryCtx,
+  key: string,
+): Promise<{ key: string; rubric: Rubric } | null> {
+  const sample = findSample(key);
+  if (sample) return { key: sample.slug, rubric: sample };
+
+  const id = ctx.db.normalizeId("exams", key);
+  if (!id) return null;
+  const exam = await ctx.db.get("exams", id);
+  return exam ? { key: id, rubric: exam.rubric } : null;
 }
 
 /** The learner's answers so far, oldest first. */

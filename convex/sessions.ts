@@ -12,6 +12,7 @@ import { applyVerdict, initialStates } from "./lib/judging";
 import {
   JUDGE_PATIENCE_MS,
   MAX_ANSWER_CHARS,
+  MAX_HISTORY,
   MAX_ROUNDS,
   MAX_TIMED_WORDS,
   MIN_ANSWER_WORDS,
@@ -20,7 +21,8 @@ import type { Exchange } from "./lib/prompt";
 import { judgeOutputValidator, timedWordValidator, type Rubric } from "./lib/rubric";
 import { findSample, SAMPLE_TOPICS } from "./lib/samples";
 import { words } from "./lib/text";
-import { answersFor, ownedSession, setCaption } from "./model";
+import { answersFor, examFor, ownedSession, setCaption } from "./model";
+import { allowance, comeBack } from "./usage";
 
 /**
  * One oral exam, from the first question to the receipt.
@@ -32,6 +34,15 @@ import { answersFor, ownedSession, setCaption } from "./model";
 const QUIET = { text: "", speaking: false, warm: [] as string[] };
 const OWNER_KEY = /^[A-Za-z0-9_-]{20,100}$/;
 
+/**
+ * Which exam a session is a sitting of. Sessions from before exams could be
+ * made from notes have no key stored, but they were all samples.
+ */
+function examKeyOf(session: Doc<"sessions">): string | null {
+  if (session.examKey) return session.examKey;
+  return findSample(session.rubric.slug) ? session.rubric.slug : null;
+}
+
 /** What anyone with the link may see. The owner's key is never included. */
 function publicView(session: Doc<"sessions">) {
   const done = session.status === "done";
@@ -40,6 +51,8 @@ function publicView(session: Doc<"sessions">) {
     id: session._id,
     startedAt: session._creationTime,
     topic: session.rubric.slug,
+    examKey: examKeyOf(session),
+    origin: session.rubric.origin ?? ("sample" as const),
     title: session.rubric.title,
     sourceUrl: session.rubric.sourceUrl ?? null,
     status: session.status,
@@ -55,8 +68,10 @@ function publicView(session: Doc<"sessions">) {
         quote: state.quote ?? null,
         note: state.note ?? null,
         round: state.round ?? null,
-        // The answer key stays hidden until the exam is over.
+        // The answer key stays hidden until the exam is over. So does the
+        // passage of the learner's notes that the idea was taken from.
         detail: done ? (concept?.detail ?? null) : null,
+        source: done ? (concept?.source ?? null) : null,
       };
     }),
     flags: session.flags,
@@ -96,22 +111,73 @@ export const get = query({
         question: answer.question,
         text: answer.text,
         via: answer.via,
+        durationMs: answer.durationMs ?? null,
       })),
     };
   },
 });
 
-/** Starts an exam on one of the sample topics. */
+/**
+ * One line per session, for the "your exams" list. Aloud has no accounts, so
+ * the browser remembers which sessions it started and asks about those. It
+ * returns nothing that the session's own link does not already show.
+ */
+export const summaries = query({
+  args: { ids: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    const found = await Promise.all(
+      args.ids.slice(0, MAX_HISTORY).map(async (raw) => {
+        const id = ctx.db.normalizeId("sessions", raw);
+        return id ? await ctx.db.get("sessions", id) : null;
+      }),
+    );
+    return found
+      .filter((session): session is Doc<"sessions"> => session !== null)
+      .map((session) => ({
+        id: session._id,
+        title: session.rubric.title,
+        examKey: examKeyOf(session),
+        status: session.status,
+        proven: session.concepts.filter((state) => state.status === "proven").length,
+        total: session.concepts.length,
+        startedAt: session._creationTime,
+        endedAt: session.endedAt ?? null,
+      }));
+  },
+});
+
+/**
+ * When each word of a finished exam was spoken, for playing it back. Typed
+ * answers have no timings. Fetched only when someone presses play.
+ */
+export const timings = query({
+  args: { sessionId: v.string() },
+  handler: async (ctx, args) => {
+    const id = ctx.db.normalizeId("sessions", args.sessionId);
+    if (!id) return [];
+    const session = await ctx.db.get("sessions", id);
+    if (!session || session.status !== "done") return [];
+    const rows = await ctx.db
+      .query("timings")
+      .withIndex("by_session", (q) => q.eq("sessionId", id))
+      .take(MAX_ROUNDS);
+    return rows.map((row) => ({ round: row.round, words: row.words }));
+  },
+});
+
+/** Starts a sitting of an exam: a sample, or one made from someone's notes. */
 export const create = mutation({
-  args: { topic: v.string(), ownerKey: v.string() },
+  args: { exam: v.string(), ownerKey: v.string() },
   handler: async (ctx, args): Promise<Id<"sessions">> => {
-    const rubric = findSample(args.topic);
-    if (!rubric) throw new ConvexError("That topic does not exist.");
+    const exam = await examFor(ctx, args.exam);
+    if (!exam) throw new ConvexError("That exam does not exist.");
     if (!OWNER_KEY.test(args.ownerKey)) throw new ConvexError("This browser sent a bad key.");
+    const { rubric } = exam;
 
     const sessionId = await ctx.db.insert("sessions", {
       ownerKey: args.ownerKey,
       rubric,
+      examKey: exam.key,
       status: "answering",
       round: 0,
       question: rubric.prompt,
@@ -127,6 +193,15 @@ export const create = mutation({
 
 /** Hands the examiner an answer and asks for it to be checked. */
 async function startJudging(ctx: MutationCtx, session: Doc<"sessions">): Promise<void> {
+  // Each answer the examiner marks comes out of the day's free allowance.
+  // Throwing here undoes the whole mutation, so nothing is left half-saved.
+  const budget = await allowance.limit(ctx, "judgement");
+  if (!budget.ok) {
+    throw new ConvexError(
+      `The examiner has marked every answer today's free AI allowance covers. Try again ${comeBack(budget.retryAfter)}.`,
+    );
+  }
+
   const run = session.judgeRun + 1;
   await ctx.db.patch("sessions", session._id, {
     status: "judging",

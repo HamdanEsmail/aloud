@@ -8,8 +8,11 @@
  * @module
  */
 
+import type * as exams from "../exams.js";
 import type * as health from "../health.js";
 import type * as judge from "../judge.js";
+import type * as lib_builder from "../lib/builder.js";
+import type * as lib_exampleNotes from "../lib/exampleNotes.js";
 import type * as lib_judging from "../lib/judging.js";
 import type * as lib_limits from "../lib/limits.js";
 import type * as lib_llm from "../lib/llm.js";
@@ -23,6 +26,7 @@ import type * as live from "../live.js";
 import type * as model from "../model.js";
 import type * as probe from "../probe.js";
 import type * as sessions from "../sessions.js";
+import type * as usage from "../usage.js";
 import type * as voice from "../voice.js";
 
 import type {
@@ -32,8 +36,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  exams: typeof exams;
   health: typeof health;
   judge: typeof judge;
+  "lib/builder": typeof lib_builder;
+  "lib/exampleNotes": typeof lib_exampleNotes;
   "lib/judging": typeof lib_judging;
   "lib/limits": typeof lib_limits;
   "lib/llm": typeof lib_llm;
@@ -47,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   model: typeof model;
   probe: typeof probe;
   sessions: typeof sessions;
+  usage: typeof usage;
   voice: typeof voice;
 }>;
 
@@ -78,4 +86,5 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

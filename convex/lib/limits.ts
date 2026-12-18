@@ -20,3 +20,34 @@ export const MAX_TIMED_WORDS = 600;
 
 /** If the examiner has not replied after this long, the learner is offered a retry. */
 export const JUDGE_PATIENCE_MS = 120_000;
+
+// --- Exams made from a learner's own material -------------------------------
+
+/** Notes shorter than this rarely hold three ideas worth examining. */
+export const MIN_NOTES_CHARS = 200;
+
+/** About 1,300 words: as much as fits in one request on the free AI tier. */
+export const MAX_NOTES_CHARS = 8000;
+
+export const MIN_TOPIC_CHARS = 3;
+export const MAX_TOPIC_CHARS = 120;
+
+/** An exam has at least this many ideas, and at most that many. */
+export const MIN_IDEAS = 3;
+export const MAX_IDEAS = 6;
+
+// --- The free AI allowance --------------------------------------------------
+//
+// Aloud's examiner runs on a free tier that allows about 300 requests a day
+// (measured on 18 December 2026). These two caps keep the whole app inside it
+// and leave a little spare. When a cap is reached the learner is told when to
+// come back, instead of the exam hanging.
+
+/** Answers the examiner will mark in a day, across everyone. */
+export const JUDGEMENTS_PER_DAY = 240;
+
+/** Exams the examiner will write from notes or a topic in a day, across everyone. */
+export const BUILDS_PER_DAY = 40;
+
+/** How many past exams the home page lists for one browser. */
+export const MAX_HISTORY = 30;

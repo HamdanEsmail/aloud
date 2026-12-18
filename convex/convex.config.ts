@@ -1,3 +1,4 @@
+import rateLimiter from "@convex-dev/rate-limiter/convex.config";
 import staticHosting from "@convex-dev/static-hosting/convex.config";
 import { defineApp } from "convex/server";
 import { v } from "convex/values";
@@ -28,5 +29,9 @@ const app = defineApp({
 // so the pages and the backend live in one place. Nothing is served until
 // the site is uploaded with `npm run host:dev` or `npm run deploy`.
 app.use(staticHosting, { httpPrefix: "/" });
+
+// This one counts how often something has happened in a period of time. Aloud
+// uses it to stay inside the free AI allowance (see convex/usage.ts).
+app.use(rateLimiter);
 
 export default app;

@@ -1,15 +1,27 @@
 import { v } from "convex/values";
 import { env, internalAction } from "./_generated/server";
+import {
+  BUILD_SCHEMA,
+  BUILD_SYSTEM_PROMPT,
+  buildExamRequest,
+  finishExam,
+  parseExamDraft,
+} from "./lib/builder";
+import { EXAMPLE_NOTES } from "./lib/exampleNotes";
 import { applyVerdict, initialStates } from "./lib/judging";
-import { modelChain, runJudge, type Attempt } from "./lib/llm";
+import { modelChain, runJudge, runModel, type Attempt } from "./lib/llm";
 import { buildJudgeRequest, JUDGE_SYSTEM_PROMPT } from "./lib/prompt";
 import { findSample } from "./lib/samples";
+import { warmIds } from "./lib/signals";
+import { tokenize } from "./lib/text";
 
 /**
  * Developer checks, run from the command line:
  *
  *   npx convex run probe:examiner    each model on one scripted answer
  *   npx convex run probe:tricks      answers written to fool the examiner
+ *   npx convex run probe:build       an exam written from the example notes
+ *   npx convex run probe:example     records the example shown on the home page
  *   npx convex run probe:models      the models this key can use
  *
  * They are internal, so no browser can call them.
@@ -254,6 +266,122 @@ export const tricks = internalAction({
 
     const passed = cases.filter((entry) => entry.pass).length;
     return { connected: true, model, passed: `${passed} of ${cases.length}`, cases };
+  },
+});
+
+/**
+ * Writes an exam with one model and shows the whole marking sheet, answer key
+ * included, without saving it. With no arguments it uses the example notes.
+ *
+ *   npx convex run probe:build
+ *   npx convex run probe:build '{"topic":"how HTTPS keeps a connection private"}'
+ */
+export const build = internalAction({
+  args: {
+    notes: v.optional(v.string()),
+    topic: v.optional(v.string()),
+    model: v.optional(v.string()),
+  },
+  handler: async (_ctx, args) => {
+    const model = args.model ?? modelChain(env.JUDGE_MODELS)[0];
+    const apiKey = env.GROQ_API_KEY;
+    if (!apiKey) return { connected: false as const, model };
+
+    const input = args.topic && !args.notes ? { topic: args.topic } : { notes: args.notes ?? EXAMPLE_NOTES };
+    const result = await runModel({
+      apiKey,
+      models: [model],
+      system: BUILD_SYSTEM_PROMPT,
+      user: buildExamRequest(input),
+      schema: BUILD_SCHEMA,
+      schemaName: "marking_sheet",
+      parse: parseExamDraft,
+    });
+    if (!result.ok) return { connected: true as const, model, attempts: result.attempts };
+
+    const finished = finishExam(result.output, input);
+    return {
+      connected: true as const,
+      model,
+      attempts: result.attempts,
+      proposed: result.output.ideas.length,
+      problem: result.output.problem,
+      finished,
+    };
+  },
+});
+
+/**
+ * The example on the home page is a real examiner run, not a mock-up. This is
+ * the run: one written answer about vaccines, marked by the examiner, with the
+ * same checks as a real exam. Its output is pasted into src/lib/example.ts.
+ *
+ * The answer explains four of the five ideas and states one common mistake as
+ * a belief, so the example shows what a learner most needs to see: a gap and
+ * a caught mistake.
+ */
+const EXAMPLE_ANSWER =
+  "So a vaccine shows your body a harmless piece of the germ, which means you don't actually " +
+  "get ill from it. Your immune system spots that piece and makes antibodies to fight it. " +
+  "Afterwards some memory cells stay behind, so if the real germ ever turns up your body reacts " +
+  "much faster and you barely notice it. I think the vaccine also kills any germs that are " +
+  "already in you, a bit like an antibiotic.";
+
+export const example = internalAction({
+  args: { model: v.optional(v.string()) },
+  handler: async (_ctx, args) => {
+    const model = args.model ?? modelChain(env.JUDGE_MODELS)[0];
+    const apiKey = env.GROQ_API_KEY;
+    if (!apiKey) return { connected: false as const, model };
+
+    const rubric = findSample("vaccines");
+    if (!rubric) throw new Error("The vaccines topic is missing");
+    const user = buildJudgeRequest(rubric, [{ question: rubric.prompt, answer: EXAMPLE_ANSWER }]);
+    const result = await runJudge({ apiKey, models: [model], system: JUDGE_SYSTEM_PROMPT, user });
+    if (!result.ok) return { connected: true as const, model, attempts: result.attempts };
+
+    const outcome = applyVerdict({
+      rubric,
+      answers: [EXAMPLE_ANSWER],
+      previous: initialStates(rubric),
+      flagsSoFar: [],
+      output: result.output,
+    });
+
+    // The live "hearing this" hint, replayed: after how many words each set of
+    // ideas had warmed up. It comes from the same matcher the real page uses.
+    const hearing: { words: number; ids: string[] }[] = [];
+    let last = "";
+    tokenize(EXAMPLE_ANSWER).forEach((token, index) => {
+      const ids = warmIds(rubric.concepts, EXAMPLE_ANSWER.slice(0, token.end));
+      if (ids.join() !== last) {
+        hearing.push({ words: index + 1, ids });
+        last = ids.join();
+      }
+    });
+
+    return {
+      connected: true as const,
+      recordedAt: new Date().toISOString(),
+      model: result.model,
+      title: rubric.title,
+      question: rubric.prompt,
+      answer: EXAMPLE_ANSWER,
+      ideas: rubric.concepts.map((concept) => {
+        const state = outcome.states.find((entry) => entry.id === concept.id);
+        return {
+          id: concept.id,
+          label: concept.label,
+          status: state?.status ?? "idle",
+          quote: state?.quote ?? null,
+          note: state?.note ?? null,
+        };
+      }),
+      flags: outcome.flags,
+      rejectedQuotes: outcome.rejected,
+      nextQuestion: outcome.nextQuestion,
+      hearing,
+    };
   },
 });
 

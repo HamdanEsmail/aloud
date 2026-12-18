@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import rateLimiter from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
@@ -53,8 +54,18 @@ const FIRST_VERDICT = {
   next_question: "What stays behind once the response is over?",
 };
 
-async function start(t: ReturnType<typeof convexTest>, topic = "vaccines") {
-  return await t.mutation(api.sessions.create, { topic, ownerKey: OWNER });
+/**
+ * A fresh backend for one test. The rate limiter is a separate component with
+ * its own tables, so the mock database has to be told about it.
+ */
+function backend() {
+  const t = convexTest(schema, modules);
+  rateLimiter.register(t);
+  return t;
+}
+
+async function start(t: ReturnType<typeof convexTest>, exam = "vaccines") {
+  return await t.mutation(api.sessions.create, { exam, ownerKey: OWNER });
 }
 
 /** Runs the examiner job that was scheduled for "now", but not the later timeout. */
@@ -76,7 +87,7 @@ afterEach(() => {
 
 describe("starting a session", () => {
   test("shows the ideas but keeps the answer key and the owner's key private", async () => {
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     const session = await t.query(api.sessions.get, { sessionId });
 
@@ -89,13 +100,13 @@ describe("starting a session", () => {
   });
 
   test("a bad link is simply not found", async () => {
-    const t = convexTest(schema, modules);
+    const t = backend();
     expect(await t.query(api.sessions.get, { sessionId: "not-a-real-id" })).toBeNull();
     expect(await t.query(api.live.get, { sessionId: "not-a-real-id" })).toBeNull();
   });
 
   test("the topic list has no answer keys", async () => {
-    const t = convexTest(schema, modules);
+    const t = backend();
     const topics = await t.query(api.sessions.topics, {});
     expect(topics.length).toBeGreaterThanOrEqual(3);
     expect(JSON.stringify(topics)).not.toContain("detail");
@@ -104,7 +115,7 @@ describe("starting a session", () => {
 
 describe("live captions", () => {
   test("words appear for watchers and matching ideas warm up", async () => {
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await t.mutation(api.live.push, {
       sessionId,
@@ -118,7 +129,7 @@ describe("live captions", () => {
   });
 
   test("only the owner can speak in a session", async () => {
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await expect(
       t.mutation(api.live.push, { sessionId, ownerKey: STRANGER, text: "hello there", speaking: true }),
@@ -132,7 +143,7 @@ describe("live captions", () => {
 describe("judging an answer", () => {
   test("real quotes prove ideas, invented quotes are thrown out", async () => {
     examiner({ verdict: FIRST_VERDICT });
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: ANSWER, via: "typed" });
     expect((await t.query(api.sessions.get, { sessionId }))?.status).toBe("judging");
@@ -161,7 +172,7 @@ describe("judging an answer", () => {
   });
 
   test("an answer that is too short is refused", async () => {
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await expect(
       t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: "um, vaccines?", via: "typed" }),
@@ -170,7 +181,7 @@ describe("judging an answer", () => {
 
   test("when one model is busy the next one is asked", async () => {
     const calls = examiner({ status: 429 }, { verdict: FIRST_VERDICT });
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: ANSWER, via: "typed" });
     await letExaminerRun(t);
@@ -183,7 +194,7 @@ describe("judging an answer", () => {
 
   test("if every model fails the learner can retry", async () => {
     const calls = examiner({ status: 429 });
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: ANSWER, via: "typed" });
     await letExaminerRun(t);
@@ -204,7 +215,7 @@ describe("judging an answer", () => {
 
   test("without a key the session explains itself instead of hanging", async () => {
     vi.stubEnv("GROQ_API_KEY", "");
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: ANSWER, via: "typed" });
     await letExaminerRun(t);
@@ -215,7 +226,7 @@ describe("judging an answer", () => {
 
   test("an unreadable reply does not hang the session", async () => {
     examiner({ verdict: "I would rather chat about something else." });
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: ANSWER, via: "typed" });
     await letExaminerRun(t);
@@ -224,7 +235,7 @@ describe("judging an answer", () => {
 
   test("a silent examiner times out", async () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: ANSWER, via: "typed" });
     vi.advanceTimersByTime(1);
@@ -238,7 +249,7 @@ describe("judging an answer", () => {
 describe("finishing", () => {
   test("the exam ends after three answers and then reveals the answer key", async () => {
     examiner({ verdict: FIRST_VERDICT });
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     for (let round = 0; round < 3; round++) {
       await t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: ANSWER, via: "voice" });
@@ -272,7 +283,7 @@ describe("finishing", () => {
         next_question: "",
       },
     });
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: said, via: "voice" });
     await letExaminerRun(t);
@@ -283,7 +294,7 @@ describe("finishing", () => {
   });
 
   test("the owner can end early and keep what was proven", async () => {
-    const t = convexTest(schema, modules);
+    const t = backend();
     const sessionId = await start(t);
     await expect(t.mutation(api.sessions.finish, { sessionId, ownerKey: STRANGER })).rejects.toThrowError();
     await t.mutation(api.sessions.finish, { sessionId, ownerKey: OWNER });
