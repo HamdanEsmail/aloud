@@ -85,7 +85,7 @@ The first commits were saved under a placeholder identity, because the builder's
 ## Not yet specified
 
 - The numbers for the daily usage limits. They follow from the measured cost of one session.
-- Whether Convex's hosting serves a session link opened directly. Step 1.4 answers it.
+- Whether Convex's hosting serves a session link opened directly. The component's guide says it does (an address with no file ending falls back to the app's index page). The hosted test in step 1.4 confirms it.
 - The size and contents of the answer set for the accuracy measurement.
 - The script for the demo video.
 - Arabic support is fog for now. It is planned for a later week and gets its own research then.
@@ -103,7 +103,7 @@ The first commits were saved under a placeholder identity, because the builder's
 | 1.1 Project, backend, rules | Done 18 December. 56 tests pass |
 | 1.2 Examiner answers | Waiting for `GROQ_API_KEY` |
 | 1.3 Speech to text | Waiting for `ASSEMBLYAI_API_KEY` |
-| 1.4 Site online | Not started |
+| 1.4 Site online | Set up 18 December with Convex's static-hosting component. The upload to a public address waits for the builder's go-ahead |
 | 2.1 Typed exam | Done 18 December, a day early. Ends at "examiner not connected" until 1.2 |
 | 2.2 Spoken answer | Written, not yet run |
 | 2.3 Watch view | Done 18 December for words and hints. Verdicts need 1.2 |

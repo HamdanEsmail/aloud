@@ -7,22 +7,22 @@
 - **Repo:** none
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
-- **Components:** none
+- **Components:** @convex-dev/static-hosting
 - **Partner stack:** convex, assemblyai
-- **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, realtime queries
+- **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, realtime queries, registered component
 - **Auth:** none
 - **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b, llama-3.3-70b-versatile (the examiner, on Groq, tried in that order); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-18T15:08:55Z
+- **Last updated:** 2026-12-18T15:13:31Z
 
 ## Partner evidence
 
-- **Convex:** schema, queries, mutations, actions, scheduled examiner runs and live subscriptions (`convex/schema.ts`, `convex/sessions.ts`, `convex/live.ts`, `convex/judge.ts`, `src/pages/SessionPage.tsx`)
+- **Convex:** schema, queries, mutations, actions, scheduled examiner runs, live subscriptions and the static-hosting component (`convex/schema.ts`, `convex/sessions.ts`, `convex/live.ts`, `convex/judge.ts`, `convex/convex.config.ts`, `src/pages/SessionPage.tsx`)
 - **AssemblyAI:** streaming speech-to-text. A Convex action makes a one-minute token and the browser streams microphone audio to the realtime API (`convex/voice.ts`, `src/lib/voice.ts`, `public/pcm-worklet.js`). Written, not yet run against the live service.
 
 ## Log
 
-### 2026-12-18 - a03c3dd
+### 2026-12-18 - 1915900
 First working version, started from Convex's React and Vite starter. You pick one
 of three sample topics, answer by typing, and get a receipt. A second screen on
 the same link sees the words and the "hearing this" hints as they arrive
@@ -31,5 +31,7 @@ quote is found word for word in what the learner said (`convex/lib/quotes.ts`,
 `convex/lib/judging.ts`, tests in `tests/`). The examiner (Groq, `convex/judge.ts`,
 `convex/lib/llm.ts`) and voice input (AssemblyAI, `convex/voice.ts`,
 `src/lib/voice.ts`) are written but not yet run against the live services.
-Convex features: schema, indexes, queries, mutations, actions, scheduled
-functions, realtime queries.
+The static-hosting component is registered so Convex can serve the site
+(`convex/convex.config.ts`); nothing has been uploaded yet. Convex features:
+schema, indexes, queries, mutations, actions, scheduled functions, realtime
+queries, registered component.
