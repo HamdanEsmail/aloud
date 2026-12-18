@@ -1,101 +1,178 @@
 @import "tailwindcss";
 
 /*
-  The look of Aloud: warm paper, dark ink, and three signal colours that each
-  mean one thing. Green is proven, amber is "hearing this", red is a mistake.
+  The look of Aloud: a marked exam script.
+
+  An oral exam leaves one thing behind: what you said, with the examiner's
+  marks on it. So the page is white paper, the text is black ink, and the only
+  colour is three highlighter pens. Each pen means one thing everywhere:
+
+    green   you explained this
+    yellow  this came up, but was not explained yet
+    pink    this was said incorrectly
+
+  Nothing else on the page is coloured, so a colour always carries a verdict.
 */
 @theme {
+  /*
+    Atkinson Hyperlegible Next, made by the Braille Institute so that no letter
+    can be mistaken for another. It is open source (SIL Open Font License; the
+    licence is served at /licenses/atkinson-hyperlegible-next-OFL.txt).
+  */
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  --font-serif:
-    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+    "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
 
-  --color-paper: #f7f4ec;
-  --color-card: #fffdf8;
-  --color-ink: #1d1b16;
-  --color-soft: #5c574b;
-  --color-faint: #9a9485;
-  --color-line: #e2dbc9;
+  --color-page: #ffffff;
+  --color-ink: #14171a;
+  --color-soft: #545b66;
+  --color-faint: #8b929c;
+  --color-line: #dde1e6;
+  --color-wash: #f3f5f7;
 
-  --color-proven: #0b7a53;
-  --color-proven-soft: #def2e6;
-  --color-hearing: #a85a05;
-  --color-hearing-soft: #fbecd0;
-  --color-wrong: #b4233a;
-  --color-wrong-soft: #fbe4e7;
-  --color-record: #d5383e;
+  /* Each pen has two shades: the stroke, and a dark ink for small text and icons. */
+  --color-proven: #17663a;
+  --color-proven-mark: #aef0b6;
+  --color-hearing: #765000;
+  --color-hearing-mark: #ffe566;
+  --color-wrong: #a81c40;
+  --color-wrong-mark: #ffc2d2;
 
-  --animate-pop: pop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
-  --animate-breathe: breathe 1.5s ease-in-out infinite;
-  --animate-rise: rise 420ms ease-out both;
+  --animate-draw: draw 700ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  --animate-rise: rise 380ms ease-out both;
+  --animate-blink: blink 1.4s ease-in-out infinite;
+  --animate-sweep: sweep 1.3s ease-in-out infinite;
 
-  @keyframes pop {
-    0% {
-      transform: scale(0.96);
-      box-shadow: 0 0 0 0 rgb(11 122 83 / 0.35);
+  /* A highlighter stroke being drawn across the words, left to right. */
+  @keyframes draw {
+    from {
+      background-size: 0% 82%;
     }
-    60% {
-      transform: scale(1.015);
-      box-shadow: 0 0 0 10px rgb(11 122 83 / 0);
-    }
-    100% {
-      transform: scale(1);
-      box-shadow: 0 0 0 0 rgb(11 122 83 / 0);
-    }
-  }
-  @keyframes breathe {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.45;
-      transform: scale(0.82);
+    to {
+      background-size: 100% 82%;
     }
   }
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(5px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(350%);
+    }
+  }
 }
 
 html {
-  background: var(--color-paper);
+  background: var(--color-page);
   color: var(--color-ink);
   color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
 ::selection {
-  background: var(--color-proven-soft);
+  background: var(--color-hearing-mark);
 }
 
 :focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
-/* People who ask their device for less motion get none of the animations. */
+/*
+  The highlighter stroke. It is a background, not a box, so on a passage that
+  runs over several lines the stroke carries on from the end of one line to
+  the start of the next, the way a pen would.
+*/
+.mark {
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(var(--pen), var(--pen));
+  background-repeat: no-repeat;
+  /* A little shorter than the line, so marked lines do not merge into a block. */
+  background-size: 100% 82%;
+  background-position: 0 55%;
+  padding: 0.1em 0.14em;
+  margin: 0 -0.14em;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
+}
+.mark-proven {
+  --pen: var(--color-proven-mark);
+}
+.mark-hearing {
+  --pen: var(--color-hearing-mark);
+}
+.mark-wrong {
+  --pen: var(--color-wrong-mark);
+  /* A second cue besides colour: mistakes are also underlined. */
+  text-decoration: underline wavy var(--color-wrong);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+/* The passage that belongs to the row being pointed at on the marking sheet. */
+.mark-active {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+}
+
+/* The small number or letter after a marked passage, pointing at its row on the sheet. */
+.mark-tag {
+  font-size: 0.62em;
+  font-weight: 800;
+  line-height: 0;
+  /* Stays an ordinary inline letter, so it can never wrap away from its passage. */
+  margin-left: 0.2em;
+  vertical-align: super;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  /* People who ask their device for less motion get the finished state at once. */
   *,
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

@@ -1,6 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
+// The typeface is bundled with the site, so no other company's servers are
+// asked for it when a page loads.
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "./index.css";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";

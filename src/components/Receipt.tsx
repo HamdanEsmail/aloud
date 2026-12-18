@@ -1,166 +1,213 @@
-import { asSentence } from "../lib/text";
+import { useQuery } from "convex/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { api } from "../../convex/_generated/api";
+import { tokenize } from "../../convex/lib/text";
+import { looks } from "../lib/looks";
+import { marksFor } from "../lib/marks";
+import { atFrame, buildFrames, paceFrom } from "../lib/playback";
+import { useStartExam } from "../lib/start";
+import { howGiven } from "../lib/text";
 import type { Session } from "../lib/types";
-import { Link } from "./Link";
+import { usePlayback } from "../lib/usePlayback";
+import { CopyLink } from "./CopyLink";
+import { Play, Spinner } from "./Icons";
+import { Exchange, Reading } from "./Script";
+import { Sheet } from "./Sheet";
 
 /**
- * The receipt: what was proven, in the learner's own words.
+ * The receipt: everything that was said, with the examiner's marks on it.
  *
- * Nothing here is the AI's opinion alone. Every quote was found word for word
- * in the transcript before it was allowed onto this page.
+ * Nothing here is the AI's opinion alone. Every marked passage was found word
+ * for word in the answer before it was allowed onto this page.
  */
 
 const ENDINGS: Record<NonNullable<Session["finishReason"]>, string> = {
-  "all-proven": "Every idea explained.",
-  rounds: "Stopped after the last follow-up question.",
-  "ended-early": "Ended early by the learner.",
+  "all-proven": "It ended when every idea was explained.",
+  rounds: "It ended after the last follow-up question.",
+  "ended-early": "The learner ended it early.",
+};
+
+const ORIGINS: Record<Session["origin"], string> = {
+  sample: "This is a sample exam. Its marking sheet ships with Aloud.",
+  notes:
+    "This exam was written by the AI examiner from pasted notes. Each idea on the sheet had to point at a passage of those notes, and the code checked that the passage was really there.",
+  topic:
+    "This exam was drafted by the AI examiner from a topic name alone, so its marking sheet was not checked against any source.",
 };
 
 export function Receipt({ session, isOwner }: { session: Session; isOwner: boolean }) {
-  const proven = session.concepts.filter((idea) => idea.status === "proven");
-  const open = session.concepts.filter((idea) => idea.status !== "proven");
-  const spoken = session.answers.filter((answer) => answer.via === "voice").length;
-  const typed = session.answers.length - spoken;
-  const date = new Date(session.endedAt ?? session.startedAt).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-  const how = [spoken > 0 && `${spoken} spoken`, typed > 0 && `${typed} typed`]
+  const [active, setActive] = useState<string | null>(null);
+  const { start, starting, error } = useStartExam();
+
+  // When each word was spoken, so a spoken exam plays back at its own pace.
+  const spoken = session.answers.some((answer) => answer.via === "voice");
+  const timings = useQuery(api.sessions.timings, spoken ? { sessionId: session.id } : "skip");
+
+  const marks = useMemo(
+    () => session.answers.map((answer) => marksFor(session, answer.round, answer.text)),
+    [session],
+  );
+  const frames = useMemo(
+    () =>
+      buildFrames(
+        session.answers.map((answer, index) => {
+          const words = timings?.find((timing) => timing.round === answer.round)?.words;
+          return {
+            text: answer.text,
+            marks: marks[index].length,
+            pace: words ? paceFrom(tokenize(answer.text).length, words) : undefined,
+          };
+        }),
+      ),
+    [session.answers, marks, timings],
+  );
+  const { frame, playing, play, stop } = usePlayback(frames);
+  const view = atFrame(session.concepts, session.flags, marks, frame);
+
+  // During playback the page follows the answer that is arriving.
+  const rows = useRef<(HTMLDivElement | null)[]>([]);
+  const playingRound = frame?.round;
+  useEffect(() => {
+    if (playingRound === undefined) return;
+    rows.current[playingRound]?.scrollIntoView({ block: "nearest" });
+  }, [playingRound]);
+
+  const proven = session.concepts.filter((idea) => idea.status === "proven").length;
+  const voiced = session.answers.filter((answer) => answer.via === "voice").length;
+  const typed = session.answers.length - voiced;
+  const how = [voiced > 0 && `${voiced} spoken`, typed > 0 && `${typed} typed`]
     .filter(Boolean)
     .join(", ");
+  const date = new Date(session.endedAt ?? session.startedAt).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const examKey = session.examKey;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <article className="animate-rise rounded-sm bg-card px-6 py-8 shadow-[0_1px_0_var(--color-line),0_18px_40px_-24px_rgb(29_27_22/0.45)] sm:px-10 sm:py-10">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-soft">Aloud · Receipt</p>
-        <h1 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">{session.title}</h1>
-        <p className="mt-2 font-mono text-sm text-soft">
-          {date} · {session.answers.length} {session.answers.length === 1 ? "answer" : "answers"}
-          {how && ` (${how})`}
+    <article>
+      <header className="pt-8 pb-8 sm:pt-12 sm:pb-10">
+        <h1 className={looks.h1}>{session.title}</h1>
+        <p className="mt-4 text-5xl leading-none font-extrabold tracking-tight sm:text-6xl">
+          {proven} of {session.concepts.length}{" "}
+          <span className="text-2xl tracking-normal sm:text-3xl">
+            {session.concepts.length === 1 ? "idea" : "ideas"} explained
+          </span>
+        </p>
+        <p className="mt-4 max-w-2xl text-soft">
+          Receipt for an oral exam taken on {date}, in {session.answers.length}{" "}
+          {session.answers.length === 1 ? "answer" : "answers"}
+          {how && ` (${how})`}. {session.finishReason && ENDINGS[session.finishReason]}
         </p>
 
-        <Rule />
-
-        <div className="flex items-end justify-between gap-4">
-          <p className="font-mono text-sm uppercase tracking-widest text-soft">Ideas explained</p>
-          <p className="font-serif text-5xl leading-none tabular-nums">
-            {proven.length}
-            <span className="text-faint"> / {session.concepts.length}</span>
-          </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+          {examKey && (
+            <button
+              type="button"
+              onClick={() => void start(examKey)}
+              disabled={starting !== null}
+              className={looks.primary}
+            >
+              {starting !== null && <Spinner />}
+              {isOwner ? "Try this exam again" : "Take this exam yourself"}
+            </button>
+          )}
+          {session.answers.length > 0 && (
+            <button
+              type="button"
+              onClick={playing ? stop : play}
+              disabled={spoken && timings === undefined}
+              className={looks.secondary}
+            >
+              {playing ? (
+                <span aria-hidden="true" className="size-3 rounded-[2px] bg-ink" />
+              ) : (
+                <Play />
+              )}
+              {playing ? "Stop the playback" : "Play it back"}
+            </button>
+          )}
+          {examKey && <CopyLink look="link" label="Copy exam link" path={`/e/${examKey}`} />}
         </div>
-        {session.finishReason && (
-          <p className="mt-2 text-sm text-soft">{ENDINGS[session.finishReason]}</p>
+        {error && (
+          <p role="alert" className={`mt-4 max-w-xl ${looks.notice}`}>
+            {error}
+          </p>
         )}
+      </header>
 
-        {proven.length > 0 && (
-          <>
-            <Rule />
-            <h2 className="font-mono text-xs uppercase tracking-widest text-proven">
-              Proven, in their own words
+      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <section aria-label="What was said" className="min-w-0 space-y-8">
+          {session.answers.length === 0 && (
+            <p className="text-soft">The exam was ended before any answer was given.</p>
+          )}
+          {session.answers.map((answer, index) => {
+            // During playback, answers still to come keep their place but stay unseen.
+            const toCome = frame !== null && index > frame.round;
+            const now = frame !== null && index === frame.round;
+            return (
+              <div
+                key={answer.round}
+                ref={(element) => {
+                  rows.current[index] = element;
+                }}
+                className={`scroll-my-6 ${toCome ? "invisible" : ""}`}
+                aria-hidden={toCome}
+              >
+                <Exchange
+                  question={answer.question}
+                  questionNote={`question ${answer.round + 1}`}
+                  speaker={isOwner ? "You" : "Learner"}
+                  speakerNote={howGiven(answer)}
+                  text={answer.text}
+                  marks={view.marks[index]}
+                  active={active}
+                  onActive={setActive}
+                  limit={now ? frame.chars : undefined}
+                  stagger={frame === null ? 160 : 0}
+                >
+                  {now && frame.phase === "marking" && (
+                    <Reading>The examiner reads the whole answer before marking it.</Reading>
+                  )}
+                </Exchange>
+              </div>
+            );
+          })}
+
+          <section aria-labelledby="checked" className="border-t border-line pt-6 sm:pl-[7rem]">
+            <h2 id="checked" className="font-bold">
+              How this was checked
             </h2>
-            <ul className="mt-4 space-y-5">
-              {proven.map((idea) => (
-                <li key={idea.id}>
-                  <p className="font-medium">{idea.label}</p>
-                  <blockquote className="mt-1.5 border-l-2 border-proven pl-3 font-serif text-xl leading-snug italic">
-                    &ldquo;{idea.quote}&rdquo;
-                  </blockquote>
-                  {idea.round !== null && (
-                    <p className="mt-1 font-mono text-xs text-soft">from answer {idea.round + 1}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+            <div className="mt-2 max-w-2xl space-y-2 text-[0.95rem] text-soft">
+              <p>
+                An AI examiner read each answer and had to back every verdict with a quote. The code
+                then searched for each quote, word for word, in what was actually said.{" "}
+                {session.rejectedQuotes > 0
+                  ? `${session.rejectedQuotes} ${
+                      session.rejectedQuotes === 1 ? "verdict was" : "verdicts were"
+                    } thrown out because the quote was not there.`
+                  : "No verdict had to be thrown out."}
+              </p>
+              <p>{ORIGINS[session.origin]}</p>
+              {session.judgedBy && <p>Examiner model: {session.judgedBy}</p>}
+            </div>
+          </section>
+        </section>
 
-        {open.length > 0 && (
-          <>
-            <Rule />
-            <h2 className="font-mono text-xs uppercase tracking-widest text-soft">Not shown yet</h2>
-            <ul className="mt-4 space-y-5">
-              {open.map((idea) => (
-                <li key={idea.id}>
-                  <p className="font-medium">
-                    {idea.label}
-                    <span className="ml-2 font-mono text-xs font-normal text-soft">
-                      {idea.status === "wrong"
-                        ? "said incorrectly"
-                        : idea.status === "mentioned"
-                          ? "mentioned only"
-                          : "not covered"}
-                    </span>
-                  </p>
-                  {idea.status === "wrong" && idea.quote && (
-                    <blockquote className="mt-1.5 border-l-2 border-wrong pl-3 font-serif text-lg leading-snug italic">
-                      &ldquo;{idea.quote}&rdquo;
-                    </blockquote>
-                  )}
-                  {idea.status === "wrong" && idea.note && (
-                    <p className="mt-1 text-sm text-wrong">{asSentence(idea.note)}</p>
-                  )}
-                  {idea.detail && (
-                    <p className="mt-1.5 text-sm leading-relaxed text-soft">
-                      <span className="font-medium text-ink">A full explanation covers:</span>{" "}
-                      {idea.detail}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        {session.flags.length > 0 && (
-          <>
-            <Rule />
-            <h2 className="font-mono text-xs uppercase tracking-widest text-wrong">
-              Common mistakes that came up
-            </h2>
-            <ul className="mt-4 space-y-5">
-              {session.flags.map((flag) => (
-                <li key={flag.id}>
-                  <p className="font-medium">{flag.label}</p>
-                  <blockquote className="mt-1.5 border-l-2 border-wrong pl-3 font-serif text-lg leading-snug italic">
-                    &ldquo;{flag.quote}&rdquo;
-                  </blockquote>
-                  {flag.note && <p className="mt-1 text-sm text-soft">{asSentence(flag.note)}</p>}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        <Rule />
-        <h2 className="font-mono text-xs uppercase tracking-widest text-soft">
-          How this was checked
-        </h2>
-        <p className="mt-3 text-sm leading-relaxed text-soft">
-          An AI examiner read the transcript and had to back each verdict with a quote. Every quote
-          on this receipt was then found, word for word, in what was actually said.{" "}
-          {session.rejectedQuotes > 0
-            ? `${session.rejectedQuotes} ${
-                session.rejectedQuotes === 1 ? "claim was" : "claims were"
-              } thrown out because the quote could not be found.`
-            : "No claim had to be thrown out."}
-        </p>
-        {session.judgedBy && (
-          <p className="mt-2 font-mono text-xs text-soft">Examiner model: {session.judgedBy}</p>
-        )}
-      </article>
-
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Link
-          href="/"
-          className="rounded-full bg-ink px-5 py-2.5 font-medium text-paper transition hover:bg-ink/85"
-        >
-          {isOwner ? "Explain another topic" : "Try it yourself"}
-        </Link>
+        <aside>
+          <div className="lg:sticky lg:top-6">
+            <Sheet
+              ideas={view.ideas}
+              flags={view.flags}
+              judging={frame?.phase === "marking"}
+              done={!playing}
+              active={active}
+              onActive={setActive}
+            />
+          </div>
+        </aside>
       </div>
-    </div>
+    </article>
   );
-}
-
-function Rule() {
-  return <hr className="my-7 border-t-2 border-dashed border-line" />;
 }

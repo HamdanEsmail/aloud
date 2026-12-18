@@ -2,12 +2,18 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { AnswerPanel } from "../components/AnswerPanel";
-import { Ideas } from "../components/Ideas";
+import { CopyLink } from "../components/CopyLink";
+import { Spinner } from "../components/Icons";
 import { Link } from "../components/Link";
 import { Receipt } from "../components/Receipt";
-import { Shell, Spinner } from "../components/Shell";
+import { Exchange, Reading } from "../components/Script";
+import { Sheet } from "../components/Sheet";
+import { Shell, Turn } from "../components/Shell";
 import { messageFrom } from "../lib/errors";
+import { looks } from "../lib/looks";
+import { marksFor } from "../lib/marks";
 import { ownerKeyFor } from "../lib/owner";
+import { howGiven } from "../lib/text";
 import type { Live, Session } from "../lib/types";
 
 /**
@@ -24,6 +30,7 @@ export function SessionPage({ id }: { id: string }) {
   const live = useQuery(api.live.get, { sessionId: id });
   const [ownerKey] = useState(() => ownerKeyFor(id));
   const [typing, setTyping] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
 
   const title = session?.title;
   useEffect(() => {
@@ -40,7 +47,7 @@ export function SessionPage({ id }: { id: string }) {
     return (
       <Shell>
         <p className="flex items-center gap-3 py-16 text-soft">
-          <Spinner /> Opening the session…
+          <Spinner /> Opening the exam
         </p>
       </Shell>
     );
@@ -50,13 +57,10 @@ export function SessionPage({ id }: { id: string }) {
     return (
       <Shell>
         <div className="py-16">
-          <h1 className="font-serif text-4xl">This session does not exist</h1>
-          <p className="mt-3 text-soft">The link may be mistyped, or the session was removed.</p>
-          <Link
-            href="/"
-            className="mt-6 inline-block rounded-full bg-ink px-5 py-2.5 font-medium text-paper"
-          >
-            Start a new one
+          <h1 className={looks.h1}>This exam does not exist</h1>
+          <p className="mt-3 text-soft">The link may be mistyped, or the exam was removed.</p>
+          <Link href="/" className={`mt-6 ${looks.primary}`}>
+            Go to the start
           </Link>
         </div>
       </Shell>
@@ -71,28 +75,30 @@ export function SessionPage({ id }: { id: string }) {
     );
   }
 
+  const speaker = ownerKey ? "You" : "Learner";
+  // While an answer is being marked it is still the newest thing on the page.
+  const current = session.answers.find((answer) => answer.round === session.round);
+  const earlier = session.answers.filter((answer) => answer.round < session.round);
+
   return (
     <Shell aside={<CopyLink label="Copy watch link" />}>
-      <div className="mb-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-soft">
-          {ownerKey ? "Your oral exam" : "Watching live"}
+      <header className="pt-8 pb-8 sm:pt-12 sm:pb-10">
+        <h1 className={looks.h1}>{session.title}</h1>
+        <p className="mt-2.5 max-w-2xl text-soft">
+          {ownerKey
+            ? `Your exam. It ends when every idea on the sheet is explained, or after ${session.maxRounds} answers.`
+            : "You are watching this exam live. The words appear as they are said."}
         </p>
-        <h1 className="mt-1.5 font-serif text-3xl leading-tight sm:text-4xl">{session.title}</h1>
-      </div>
+      </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <section className="space-y-5">
-          <div className="rounded-2xl bg-ink p-6 text-paper">
-            <p className="font-mono text-xs uppercase tracking-widest text-paper/60">
-              The examiner asks · answer {session.round + 1} of up to {session.maxRounds}
-            </p>
-            <p className="mt-3 font-serif text-2xl leading-snug">{session.question}</p>
-          </div>
+      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <section aria-label="The exam" className="min-w-0 space-y-6">
+          <Turn who="Examiner" sub={`question ${session.round + 1} of up to ${session.maxRounds}`}>
+            <p className={looks.question}>{session.question}</p>
+          </Turn>
 
-          {session.status === "judging" && <Checking />}
-          {session.status === "stalled" && <Stalled session={session} ownerKey={ownerKey} />}
-          {session.status === "answering" &&
-            (ownerKey ? (
+          {session.status === "answering" && ownerKey && (
+            <Turn who="You">
               <AnswerPanel
                 key={session.round}
                 session={session}
@@ -100,39 +106,69 @@ export function SessionPage({ id }: { id: string }) {
                 typing={typing}
                 onTypingChange={setTyping}
               />
-            ) : (
-              <Watching live={live ?? null} />
-            ))}
-
-          {ownerKey && session.status === "answering" && session.round > 0 && (
-            <EndEarly session={session} ownerKey={ownerKey} />
+              {session.round > 0 && <EndEarly session={session} ownerKey={ownerKey} />}
+            </Turn>
           )}
-          <Transcript answers={session.answers} />
+
+          {session.status === "answering" && !ownerKey && (
+            <Turn who="Learner">
+              <Watching live={live ?? null} />
+            </Turn>
+          )}
+
+          {session.status !== "answering" && (
+            <Turn who={speaker} sub={current ? howGiven(current) : undefined}>
+              {current && <p className={looks.words}>{current.text}</p>}
+              {session.status === "judging" && (
+                <Reading>
+                  The examiner is reading this answer. Each verdict needs a quote, and a quote that
+                  is not word for word in the answer is thrown out.
+                </Reading>
+              )}
+              {session.status === "stalled" && <Stalled session={session} ownerKey={ownerKey} />}
+            </Turn>
+          )}
         </section>
 
-        <aside>
-          <Ideas
-            concepts={session.concepts}
-            warm={live?.warm ?? []}
-            judging={session.status === "judging"}
-          />
+        <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="lg:sticky lg:top-6">
+            <Sheet
+              ideas={session.concepts}
+              flags={session.flags}
+              warm={live?.warm ?? []}
+              judging={session.status === "judging"}
+              active={active}
+              onActive={setActive}
+            />
+          </div>
         </aside>
+
+        {earlier.length > 0 && (
+          <section
+            aria-labelledby="earlier"
+            className="min-w-0 space-y-6 border-t border-line pt-8 lg:col-start-1"
+          >
+            <h2 id="earlier" className="font-bold">
+              Marked so far
+            </h2>
+            {earlier.map((answer) => (
+              <Exchange
+                key={answer.round}
+                question={answer.question}
+                questionNote={`question ${answer.round + 1}`}
+                speaker={speaker}
+                speakerNote={howGiven(answer)}
+                text={answer.text}
+                marks={marksFor(session, answer.round, answer.text)}
+                active={active}
+                onActive={setActive}
+                stagger={160}
+              />
+            ))}
+          </section>
+        )}
       </div>
     </Shell>
-  );
-}
-
-function Checking() {
-  return (
-    <div className="rounded-2xl border border-line bg-card p-6">
-      <p className="flex items-center gap-3 font-medium">
-        <Spinner /> Checking the answer against each idea…
-      </p>
-      <p className="mt-2 text-sm leading-relaxed text-soft">
-        The examiner has to back every verdict with a quote. A quote that is not word for word in
-        what was said gets thrown out.
-      </p>
-    </div>
   );
 }
 
@@ -151,31 +187,30 @@ function Stalled({ session, ownerKey }: { session: Session; ownerKey: string | n
   }
 
   return (
-    <div className="rounded-2xl border border-wrong/40 bg-wrong-soft p-6">
-      <p className="font-medium text-wrong">
-        {session.judgeError ?? "The examiner could not be reached."}
+    <div className="mt-5">
+      <p role="alert" className={looks.notice}>
+        {session.judgeError ?? "The examiner could not be reached."} The answer is saved.
       </p>
-      <p className="mt-1 text-sm text-soft">The answer is saved. Nothing has been lost.</p>
       {ownerKey && (
         <div className="mt-4 flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => void run(() => retry({ sessionId: session.id, ownerKey }))}
-            className="rounded-full bg-ink px-5 py-2.5 font-medium text-paper transition hover:bg-ink/85"
+            className={looks.primary}
           >
-            Try again
+            Ask the examiner again
           </button>
           <button
             type="button"
             onClick={() => void run(() => finish({ sessionId: session.id, ownerKey }))}
-            className="rounded-full border border-ink/30 px-5 py-2.5 font-medium transition hover:border-ink"
+            className={looks.secondary}
           >
             End here and see the receipt
           </button>
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-wrong">
+        <p role="alert" className={`mt-3 ${looks.notice}`}>
           {error}
         </p>
       )}
@@ -183,19 +218,19 @@ function Stalled({ session, ownerKey }: { session: Session; ownerKey: string | n
   );
 }
 
+/** What someone watching sees while the learner answers: their words, as they come. */
 function Watching({ live }: { live: Live | null }) {
   const text = live?.text ?? "";
   return (
-    <div className="rounded-2xl border border-line bg-card p-6">
-      <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-soft">
-        {live?.speaking && <span className="size-2 animate-breathe rounded-full bg-record" />}
-        {live?.speaking ? "Speaking now" : text ? "Answering" : "Waiting for an answer"}
+    <div>
+      <p className="flex items-center gap-2 text-[0.95rem] font-semibold">
+        {live?.speaking && (
+          <span aria-hidden="true" className="size-2 animate-blink rounded-full bg-ink" />
+        )}
+        {live?.speaking ? "Speaking now" : text ? "Writing an answer" : "Has not started answering"}
       </p>
-      <p
-        className={`mt-3 min-h-28 font-serif text-xl leading-relaxed ${text ? "" : "text-faint"}`}
-        aria-live="polite"
-      >
-        {text || "Their words will appear here as they answer."}
+      <p className={`mt-3 min-h-32 ${looks.words} ${text ? "" : "text-soft"}`} aria-live="polite">
+        {text || "Their words appear here as they answer."}
       </p>
     </div>
   );
@@ -204,60 +239,14 @@ function Watching({ live }: { live: Live | null }) {
 function EndEarly({ session, ownerKey }: { session: Session; ownerKey: string }) {
   const finish = useMutation(api.sessions.finish);
   return (
-    <button
-      type="button"
-      onClick={() => void finish({ sessionId: session.id, ownerKey }).catch(() => undefined)}
-      className="text-sm text-soft underline decoration-line underline-offset-4 hover:decoration-ink"
-    >
-      End here and see the receipt
-    </button>
-  );
-}
-
-function Transcript({ answers }: { answers: Session["answers"] }) {
-  if (answers.length === 0) return null;
-  return (
-    <details className="rounded-2xl border border-line bg-card px-5 py-4">
-      <summary className="cursor-pointer font-medium">
-        What has been said so far ({answers.length} {answers.length === 1 ? "answer" : "answers"})
-      </summary>
-      <ol className="mt-4 space-y-5">
-        {answers.map((answer) => (
-          <li key={answer.round}>
-            <p className="font-mono text-xs text-soft">
-              Answer {answer.round + 1} · {answer.via === "voice" ? "spoken" : "typed"}
-            </p>
-            <p className="mt-1 text-sm text-soft">{answer.question}</p>
-            <p className="mt-1.5 whitespace-pre-wrap font-serif text-lg leading-relaxed">
-              {answer.text}
-            </p>
-          </li>
-        ))}
-      </ol>
-    </details>
-  );
-}
-
-function CopyLink({ label }: { label: string }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt("Copy this link", window.location.href);
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={() => void copy()}
-      className="rounded-full border border-ink/25 px-4 py-2 text-sm font-medium transition hover:border-ink"
-    >
-      {copied ? "Link copied" : label}
-    </button>
+    <p className="mt-2 text-[0.95rem] text-soft">
+      <button
+        type="button"
+        onClick={() => void finish({ sessionId: session.id, ownerKey }).catch(() => undefined)}
+        className={looks.link}
+      >
+        End here and see the receipt
+      </button>
+    </p>
   );
 }

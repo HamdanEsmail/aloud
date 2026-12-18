@@ -1,42 +1,54 @@
 import type { ReactNode } from "react";
 import { Link } from "./Link";
 
-/** The frame every page sits in: the name at the top, the promise at the bottom. */
+/** The frame every page sits in: the name at the top, the promises at the bottom. */
 export function Shell({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-5 sm:px-8">
-      <header className="flex items-center justify-between gap-4 py-6">
-        <Link href="/" className="flex items-center gap-2.5 font-serif text-2xl tracking-tight">
-          <Mark />
+    <div className="mx-auto flex min-h-dvh max-w-[72rem] flex-col px-5 sm:px-8">
+      <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line">
+        <Link href="/" className="text-xl font-extrabold tracking-tight">
           Aloud
         </Link>
         {aside}
       </header>
-      <main className="flex-1 pb-16">{children}</main>
-      <footer className="border-t border-line py-6 text-sm leading-relaxed text-soft">
-        Aloud keeps the words you say, never the audio. Anyone with a session&rsquo;s link can
-        watch it and read its receipt.
+      <main className="flex-1 pb-20">{children}</main>
+      <footer className="space-y-1 border-t border-line py-6 text-sm text-soft">
+        <p>
+          Aloud keeps the words you say and never the sound. Anyone with an exam&rsquo;s link can
+          watch it and read its receipt.
+        </p>
+        <p>
+          Set in Atkinson Hyperlegible Next, used under the{" "}
+          <a
+            href="/licenses/atkinson-hyperlegible-next-OFL.txt"
+            className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+          >
+            Open Font License
+          </a>
+          .
+        </p>
       </footer>
     </div>
   );
 }
 
-export function Mark({ size = 26 }: { size?: number }) {
+/** One speaker's part of the script: who is talking in the margin, their words beside it. */
+export function Turn({
+  who,
+  sub,
+  children,
+}: {
+  who: string;
+  sub?: string;
+  children: ReactNode;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#1d1b16" />
-      <rect x="7" y="13" width="3.5" height="6" rx="1.75" fill="#f7f4ec" />
-      <rect x="14.25" y="8" width="3.5" height="16" rx="1.75" fill="#f7f4ec" />
-      <rect x="21.5" y="11" width="3.5" height="10" rx="1.75" fill="#34c38a" />
-    </svg>
-  );
-}
-
-export function Spinner() {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
-    />
+    <div className="grid gap-x-6 gap-y-1.5 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
+      <p className="text-sm font-semibold text-soft sm:pt-1 sm:text-right">
+        {who}
+        {sub && <span className="font-normal sm:block"> {sub}</span>}
+      </p>
+      <div className="min-w-0">{children}</div>
+    </div>
   );
 }

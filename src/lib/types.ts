@@ -7,4 +7,7 @@ import type { api } from "../../convex/_generated/api";
  */
 export type Session = NonNullable<FunctionReturnType<typeof api.sessions.get>>;
 export type Idea = Session["concepts"][number];
+export type Flag = Session["flags"][number];
 export type Live = NonNullable<FunctionReturnType<typeof api.live.get>>;
+export type Exam = NonNullable<FunctionReturnType<typeof api.exams.get>>;
+export type Summary = FunctionReturnType<typeof api.sessions.summaries>[number];

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { looks } from "../lib/looks";
 
 /**
  * A safety net for the whole page. If any part of the page hits an error while
@@ -23,14 +24,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children;
     return (
       <div className="mx-auto max-w-xl px-6 py-24">
-        <h1 className="font-serif text-4xl">Something went wrong on this page</h1>
-        <p className="mt-3 leading-relaxed text-soft">
-          Your session is saved. Reloading the page brings it back.
-        </p>
+        <h1 className={looks.h1}>This page hit an error</h1>
+        <p className="mt-3 text-soft">Your exam is saved. Reloading the page brings it back.</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-6 rounded-full bg-ink px-5 py-2.5 font-medium text-paper transition hover:bg-ink/85"
+          className={`mt-6 ${looks.primary}`}
         >
           Reload the page
         </button>
