@@ -27,10 +27,10 @@ export default function App() {
   return (
     <Shell>
       <div className="py-16">
-        <h1 className={looks.h1}>There is nothing at this address</h1>
-        <p className="mt-3 text-soft">The link may be mistyped.</p>
+        <h1 className={looks.h1}>Nothing here</h1>
+        <p className="mt-4 text-soft">That link doesn&rsquo;t go anywhere. It might be mistyped.</p>
         <Link href="/" className={`mt-6 ${looks.primary}`}>
-          Go to the start
+          Back to the start
         </Link>
       </div>
     </Shell>

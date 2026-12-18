@@ -4,27 +4,30 @@
  *
  * primary    the one thing this screen is for
  * secondary  a real alternative
+ * stop       ends a recording
  * link       a small action inside text
  */
-const press =
-  "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 font-semibold transition-colors active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40";
+
+/** Corners that are a little uneven, as if cut by hand. */
+const cut = "rounded-[14px_18px_15px_19px]";
+
+const press = `inline-flex items-center justify-center gap-2.5 ${cut} px-5 py-3 font-bold transition-[translate,box-shadow,background-color] duration-100 disabled:cursor-not-allowed disabled:opacity-45`;
 
 export const looks = {
-  primary: `${press} bg-ink text-white hover:bg-black`,
-  secondary: `${press} border border-ink/30 hover:border-ink`,
-  link: "font-semibold underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink disabled:cursor-not-allowed disabled:opacity-40",
+  primary: `${press} bg-ink text-paper shadow-[0_3px_0_#000] [&:not(:disabled):hover]:-translate-y-px [&:not(:disabled):hover]:shadow-[0_4px_0_#000] [&:not(:disabled):active]:translate-y-[3px] [&:not(:disabled):active]:shadow-none`,
+  secondary: `${press} border-2 border-ink [&:not(:disabled):hover]:bg-paper [&:not(:disabled):active]:translate-y-px`,
+  stop: `${press} border-[2.5px] border-pen bg-paper text-pen [&:not(:disabled):hover]:bg-white [&:not(:disabled):active]:translate-y-px`,
+  link: "font-semibold underline decoration-pen decoration-[2.5px] underline-offset-[5px] transition-colors hover:decoration-ink disabled:cursor-not-allowed disabled:opacity-45",
 
-  /** A page's main heading, and a section's. */
-  h1: "text-3xl leading-[1.08] font-extrabold tracking-tight sm:text-[2.6rem]",
-  h2: "text-2xl leading-tight font-extrabold tracking-tight sm:text-[1.75rem]",
-
-  /** The script: what the examiner asks, and what the learner says. */
-  question: "text-[1.2rem] leading-snug font-bold sm:text-[1.35rem]",
-  words: "text-[1.15rem] leading-[1.6] whitespace-pre-wrap sm:text-[1.3rem]",
+  /** A page's main heading, a section's, and a small one. */
+  h1: "display text-[2.5rem] leading-[0.98] sm:text-[3.4rem]",
+  h2: "display text-[2rem] leading-[1.02] sm:text-[2.5rem]",
+  h3: "display text-[1.4rem] leading-tight",
 
   /** Something went wrong, and here is what to do. */
-  notice: "rounded-md bg-wrong-mark/40 px-3.5 py-2.5 text-[0.95rem] text-wrong",
+  notice: "rounded-[10px_14px_11px_13px] border-2 border-pen bg-paper px-4 py-3",
 
+  /** A one-line box to type in. */
   field:
-    "block w-full rounded-md border border-ink/30 bg-white p-3.5 placeholder:text-soft hover:border-ink/60 focus:border-ink focus-visible:outline-offset-0",
+    "block w-full rounded-[10px_14px_11px_13px] border-2 border-ink bg-paper px-4 py-3 font-type placeholder:text-pencil",
 } as const;

@@ -31,9 +31,9 @@ export function CopyLink({
       type="button"
       onClick={() => void copy()}
       aria-live="polite"
-      className={look === "link" ? looks.link : `${looks.secondary} py-2 text-[0.95rem]`}
+      className={look === "link" ? looks.link : `${looks.secondary} px-4 py-2 text-base`}
     >
-      {copied ? "Link copied" : label}
+      {copied ? "Copied!" : label}
     </button>
   );
 }

@@ -5,8 +5,9 @@ import { MAX_SPEAKING_SECONDS } from "../../convex/lib/limits";
 import { CopyLink } from "../components/CopyLink";
 import { Spinner } from "../components/Icons";
 import { Link } from "../components/Link";
+import { Paper } from "../components/Paper";
 import { Sheet } from "../components/Sheet";
-import { Shell, Turn } from "../components/Shell";
+import { Shell } from "../components/Shell";
 import { looks } from "../lib/looks";
 import { rememberedSessionIds } from "../lib/owner";
 import { useStartExam } from "../lib/start";
@@ -19,11 +20,11 @@ import type { Exam, Idea } from "../lib/types";
  */
 
 const ORIGINS: Record<Exam["origin"], string> = {
-  sample: "A sample exam. Its marking sheet ships with Aloud.",
+  sample: "One of our samples. Its list of ideas ships with Aloud.",
   notes:
-    "Written by the AI examiner from pasted notes. Every idea below points at a passage of those notes, and the code checked that each passage was really there.",
+    "The AI examiner wrote this one from pasted notes. Every idea on the list points at a line in those notes, and code checked each line was really there.",
   topic:
-    "Drafted by the AI examiner from a topic name alone. Nothing checked this marking sheet against a source, so treat it as a first draft.",
+    "The AI examiner drafted this one from a topic name alone. Nothing checked its list against a source, so treat it as a first draft.",
 };
 
 export function ExamPage({ examKey }: { examKey: string }) {
@@ -55,17 +56,17 @@ export function ExamPage({ examKey }: { examKey: string }) {
     return (
       <Shell>
         <div className="py-16">
-          <h1 className={looks.h1}>This exam does not exist</h1>
-          <p className="mt-3 text-soft">The link may be mistyped, or the exam was removed.</p>
+          <h1 className={looks.h1}>Can&rsquo;t find that exam</h1>
+          <p className="mt-4 text-soft">Check the link? It might be mistyped, or the exam is gone.</p>
           <Link href="/" className={`mt-6 ${looks.primary}`}>
-            Go to the start
+            Back to the start
           </Link>
         </div>
       </Shell>
     );
   }
 
-  // The sheet as it looks before the first answer: every box empty.
+  // The list as it looks before the first answer: every box empty.
   const blank: Idea[] = exam.ideas.map((idea) => ({
     ...idea,
     status: "idle",
@@ -78,30 +79,37 @@ export function ExamPage({ examKey }: { examKey: string }) {
 
   return (
     <Shell aside={<CopyLink label="Copy exam link" />}>
-      <header className="pt-8 pb-8 sm:pt-12 sm:pb-10">
+      <header className="pt-7 pb-9 sm:pt-10">
         <h1 className={looks.h1}>{exam.title}</h1>
-        <p className="mt-2.5 max-w-2xl text-soft">{ORIGINS[exam.origin]}</p>
+        <p className="mt-4 max-w-2xl text-soft">{ORIGINS[exam.origin]}</p>
       </header>
 
-      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="grid gap-x-10 gap-y-10 desk:grid-cols-[minmax(0,1fr)_19rem]">
         <section aria-label="The exam" className="min-w-0">
-          <Turn who="Examiner" sub="first question">
-            <p className={looks.question}>{exam.question}</p>
-          </Turn>
+          <Paper tape holes>
+            <p className="font-bold">Q1. {exam.question}</p>
+            <p className="hand text-[1.45rem] text-pencil">
+              your answer goes here. out loud is best.
+            </p>
+          </Paper>
 
-          <div className="mt-8 sm:pl-[7rem]">
+          <div className="mt-7">
             <button
               type="button"
               onClick={() => void start(exam.key)}
               disabled={starting !== null}
-              className={`${looks.primary} px-5 py-3 text-lg`}
+              className={`${looks.primary} px-6 py-4 text-lg`}
             >
-              {starting !== null && <Spinner />}
-              Start this exam
+              {starting !== null ? (
+                <Spinner />
+              ) : (
+                <span aria-hidden="true" className="size-3 rounded-full bg-pen" />
+              )}
+              OK, test me
             </button>
-            <p className="mt-3 max-w-lg text-[0.95rem] text-soft">
-              You answer out loud or by typing. The examiner asks up to {exam.maxRounds} questions,
-              and each answer can run for {MAX_SPEAKING_SECONDS / 60} minutes. No account is needed.
+            <p className="mt-4 max-w-lg text-soft">
+              Answer out loud, or type if you&rsquo;d rather. Up to {exam.maxRounds} questions,{" "}
+              {MAX_SPEAKING_SECONDS / 60} minutes each. No sign-up.
             </p>
             {error && (
               <p role="alert" className={`mt-4 max-w-lg ${looks.notice}`}>
@@ -109,8 +117,8 @@ export function ExamPage({ examKey }: { examKey: string }) {
               </p>
             )}
             {exam.sourceUrl && (
-              <p className="mt-3 text-[0.95rem] text-soft">
-                The marking sheet follows{" "}
+              <p className="mt-3 text-soft">
+                The list of ideas follows{" "}
                 <a href={exam.sourceUrl} target="_blank" rel="noreferrer" className={looks.link}>
                   this source
                 </a>
@@ -119,23 +127,30 @@ export function ExamPage({ examKey }: { examKey: string }) {
             )}
 
             {attempts.length > 0 && (
-              <section aria-labelledby="attempts" className="mt-12">
-                <h2 id="attempts" className="font-bold">
-                  Your attempts at this exam
+              <section aria-labelledby="attempts" className="mt-12 max-w-lg">
+                <h2 id="attempts" className={looks.h3}>
+                  Your tries at this one
                 </h2>
-                <ul className="mt-3 border-b border-line">
+                <ul className="mt-3 border-b-2 border-dashed border-line">
                   {attempts.map((attempt) => (
-                    <li key={attempt.id} className="border-t border-line">
+                    <li key={attempt.id} className="border-t-2 border-dashed border-line">
                       <Link
                         href={`/s/${attempt.id}`}
-                        className="flex items-baseline justify-between gap-4 py-3 hover:bg-wash"
+                        className="flex items-center justify-between gap-4 px-1 py-2.5 hover:bg-paper"
                       >
-                        <span className="font-semibold">
-                          {attempt.status === "done"
-                            ? `${attempt.proven} of ${attempt.total} explained`
-                            : "Not finished"}
-                        </span>
-                        <span className="text-[0.95rem] text-soft">
+                        {attempt.status === "done" ? (
+                          <span className="hand text-[1.7rem] text-pen">
+                            <span aria-hidden="true">
+                              {attempt.proven}/{attempt.total}
+                            </span>
+                            <span className="sr-only">
+                              {attempt.proven} of {attempt.total} explained
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="hand text-[1.45rem] text-pen">not finished</span>
+                        )}
+                        <span className="text-base text-soft">
                           {new Date(attempt.startedAt).toLocaleString(undefined, {
                             day: "numeric",
                             month: "short",

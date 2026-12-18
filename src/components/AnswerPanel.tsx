@@ -1,5 +1,5 @@
 import { useAction, useMutation, useQuery } from "convex/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import {
   MAX_ANSWER_CHARS,
@@ -10,16 +10,26 @@ import { messageFrom } from "../lib/errors";
 import { looks } from "../lib/looks";
 import type { Session } from "../lib/types";
 import { VoiceError, VoiceSession, type TimedWord } from "../lib/voice";
-import { Mic, Spinner } from "./Icons";
+import { Spinner } from "./Icons";
+import { Paper } from "./Paper";
 
 /**
- * Where the learner answers, by voice or by typing.
+ * Where the learner answers, by voice or by typing. Either way the words land
+ * on the lined paper under the question.
  *
  * While they answer, the text so far is sent to the backend about twice a
  * second, so anyone watching sees the words appear as they are said.
  */
 
 type Phase = "idle" | "starting" | "recording" | "finishing";
+
+/** What is pencilled on the paper before any words have arrived. */
+const WAITING: Record<Phase, string> = {
+  idle: "your words will show up here as you talk.",
+  starting: "opening the mic…",
+  recording: "nothing yet. I'm listening.",
+  finishing: "handing it in…",
+};
 
 function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
@@ -34,11 +44,14 @@ export function AnswerPanel({
   ownerKey,
   typing,
   onTypingChange,
+  question,
 }: {
   session: Session;
   ownerKey: string;
   typing: boolean;
   onTypingChange: (typing: boolean) => void;
+  /** The question, written at the top of the paper. */
+  question: ReactNode;
 }) {
   const health = useQuery(api.health.check);
   const submitAnswer = useMutation(api.sessions.submitAnswer);
@@ -56,7 +69,7 @@ export function AnswerPanel({
   const canRecord = VoiceSession.supported();
   const voiceReady = canRecord && health?.speech === true;
   // Until the backend has said whether voice is connected, assume it is. That
-  // way the panel does not open as a text box and then jump to a microphone.
+  // way the paper does not open as a text box and then jump to a microphone.
   const voicePossible = canRecord && health?.speech !== false;
   const mode = voicePossible && !typing ? "voice" : "typed";
   const sessionId = session.id;
@@ -68,10 +81,12 @@ export function AnswerPanel({
   }, [text, phase]);
 
   useEffect(() => {
-    let sent = { text: "", speaking: false };
+    // Nothing has been sent yet, so the first tick always sends. That clears
+    // away words left on the server from before the page was reloaded.
+    let sent: { text: string; speaking: boolean } | null = null;
     const timer = window.setInterval(() => {
       const now = latest.current;
-      if (now.text === sent.text && now.speaking === sent.speaking) return;
+      if (sent && now.text === sent.text && now.speaking === sent.speaking) return;
       sent = now;
       void pushCaption({ sessionId, ownerKey, ...now }).catch(() => undefined);
     }, 450);
@@ -112,8 +127,8 @@ export function AnswerPanel({
       setError(
         notice ??
           (result.text
-            ? "That was very short. Say a little more so there is something to check."
-            : "Aloud did not catch any words. Check your microphone and try again."),
+            ? "That was a bit short. Give it a sentence or two."
+            : "I didn't catch any words. Check your mic and have another go."),
       );
       return;
     }
@@ -149,9 +164,7 @@ export function AnswerPanel({
     try {
       await recorder.openMicrophone();
     } catch {
-      giveUp(
-        "Aloud could not use your microphone. Allow it in your browser, or type your answer instead.",
-      );
+      giveUp("I can't hear you. Allow the mic in your browser, or just type it.");
       return;
     }
     try {
@@ -161,7 +174,7 @@ export function AnswerPanel({
       giveUp(
         problem instanceof VoiceError
           ? problem.message
-          : messageFrom(problem, "Voice could not start. You can type your answer instead."),
+          : messageFrom(problem, "Voice wouldn't start. You can type your answer instead."),
       );
       return;
     }
@@ -197,77 +210,94 @@ export function AnswerPanel({
 
   return (
     <div>
-      {mode === "voice" ? (
-        <div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <button
-              type="button"
-              onClick={() => void (recording ? finishSpeaking() : startSpeaking())}
-              disabled={!voiceReady || handingIn || phase === "starting"}
-              className={`${looks.primary} min-w-[12.5rem] py-3 text-lg`}
-            >
-              {phase === "starting" || handingIn ? (
-                <Spinner />
-              ) : recording ? (
-                <span aria-hidden="true" className="size-3.5 rounded-[3px] bg-white" />
-              ) : (
-                <Mic className="size-5" />
-              )}
-              {phase === "starting"
-                ? "Opening the microphone"
-                : handingIn
-                  ? "Handing in"
-                  : recording
-                    ? "Finish answer"
-                    : "Start speaking"}
-            </button>
-            {recording ? (
-              <p className="flex items-center gap-3 text-soft">
-                <Meter level={level} />
-                <span>
-                  <Digits value={clock(seconds)} /> of {clock(MAX_SPEAKING_SECONDS)}
-                </span>
-              </p>
+      <Paper tape holes>
+        {question}
+        <p className="hand text-[1.4rem] text-pencil">
+          {mode === "voice" ? "your answer, out loud:" : "your answer, typed:"}
+        </p>
+        {mode === "voice" ? (
+          <p className="min-h-[calc(var(--rule)*5)]">
+            {text ? (
+              <>
+                {text}
+                {recording && <span aria-hidden="true" className="caret" />}
+              </>
             ) : (
-              <p className="text-[0.95rem] text-soft">
-                Up to {MAX_SPEAKING_SECONDS / 60} minutes. Talk the way you would to a friend.
-              </p>
+              <span className="hand text-[1.45rem] text-pencil">{WAITING[phase]}</span>
             )}
-          </div>
-          <p className={`mt-5 min-h-32 ${looks.words} ${text ? "" : "text-soft"}`}>
-            {text || "Your words appear here as you speak."}
           </p>
+        ) : (
+          <>
+            <label htmlFor="answer" className="sr-only">
+              Type your answer
+            </label>
+            <textarea
+              id="answer"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              maxLength={MAX_ANSWER_CHARS}
+              disabled={sending}
+              placeholder="Explain it like you're telling a friend."
+              className="lined"
+              style={{ "--rows": 6 } as CSSProperties}
+            />
+          </>
+        )}
+      </Paper>
+
+      {mode === "voice" ? (
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button
+            type="button"
+            onClick={() => void (recording ? finishSpeaking() : startSpeaking())}
+            disabled={!voiceReady || handingIn || phase === "starting"}
+            className={`${recording ? looks.stop : looks.primary} min-w-[12rem] text-lg`}
+          >
+            {phase === "starting" || handingIn ? (
+              <Spinner />
+            ) : (
+              <span
+                aria-hidden="true"
+                className={`size-3 bg-pen ${recording ? "rounded-[2px]" : "rounded-full"}`}
+              />
+            )}
+            {phase === "starting"
+              ? "Opening the mic"
+              : handingIn
+                ? "Handing it in"
+                : recording
+                  ? "I'm done"
+                  : "Start talking"}
+          </button>
+          {recording ? (
+            <p className="flex items-center gap-3">
+              <Meter level={level} />
+              <span className="hand text-[1.9rem] leading-none text-pen">
+                <Digits value={clock(seconds)} />
+              </span>
+              <span className="text-soft">of {clock(MAX_SPEAKING_SECONDS)}</span>
+            </p>
+          ) : (
+            <p className="text-soft">
+              Up to {MAX_SPEAKING_SECONDS / 60} minutes. Say it like you&rsquo;re telling a friend.
+            </p>
+          )}
         </div>
       ) : (
-        <div>
-          <label htmlFor="answer" className="font-semibold">
-            Type your explanation
-          </label>
-          <textarea
-            id="answer"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            maxLength={MAX_ANSWER_CHARS}
-            rows={7}
-            disabled={sending}
-            placeholder="Explain it the way you would to a friend."
-            className={`mt-2 resize-y text-[1.15rem] leading-[1.55] ${looks.field}`}
-          />
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[0.95rem] text-soft">
-              {words} {words === 1 ? "word" : "words"}
-              {words < MIN_ANSWER_WORDS && `, at least ${MIN_ANSWER_WORDS} needed`}
-            </span>
-            <button
-              type="button"
-              onClick={() => void send(text, "typed")}
-              disabled={sending || words < MIN_ANSWER_WORDS}
-              className={looks.primary}
-            >
-              {sending && <Spinner />}
-              Hand in answer
-            </button>
-          </div>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-soft">
+            {words} {words === 1 ? "word" : "words"}
+            {words < MIN_ANSWER_WORDS && `. It needs at least ${MIN_ANSWER_WORDS}.`}
+          </span>
+          <button
+            type="button"
+            onClick={() => void send(text, "typed")}
+            disabled={sending || words < MIN_ANSWER_WORDS}
+            className={`${looks.primary} text-lg`}
+          >
+            {sending && <Spinner />}
+            Hand it in
+          </button>
         </div>
       )}
 
@@ -277,7 +307,7 @@ export function AnswerPanel({
         </p>
       )}
 
-      <p className="mt-4 text-[0.95rem] text-soft">
+      <p className="mt-4 text-soft">
         {voicePossible ? (
           <button
             type="button"
@@ -289,12 +319,12 @@ export function AnswerPanel({
             }}
             className={looks.link}
           >
-            {typing ? "Speak my answer instead" : "Type my answer instead"}
+            {typing ? "I'd rather say it out loud" : "I'd rather type it"}
           </button>
         ) : canRecord ? (
-          "Voice is not connected yet, so answers are typed for now."
+          "Voice isn't hooked up right now, so answers are typed for the moment."
         ) : (
-          "This browser cannot record here, so answers are typed."
+          "This browser can't record here, so answers are typed."
         )}
       </p>
     </div>
@@ -309,7 +339,7 @@ function Meter({ level }: { level: number }) {
       {[0.5, 0.8, 1, 0.8, 0.5].map((weight, index) => (
         <span
           key={index}
-          className="h-full w-1 rounded-full bg-ink transition-transform duration-100"
+          className="h-full w-1 rounded-full bg-pen transition-transform duration-100"
           style={{ transform: `scaleY(${Math.max(0.14, loudness * weight)})` }}
         />
       ))}
@@ -320,16 +350,18 @@ function Meter({ level }: { level: number }) {
 /** Digits set at one width each, so a running clock does not wobble. */
 function Digits({ value }: { value: string }) {
   return (
-    <span className="font-semibold text-ink" aria-label={value}>
-      {[...value].map((character, index) => (
-        <span
-          key={index}
-          aria-hidden="true"
-          className={character === ":" ? "" : "inline-block w-[0.62em] text-center"}
-        >
-          {character}
-        </span>
-      ))}
-    </span>
+    <>
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true">
+        {[...value].map((character, index) => (
+          <span
+            key={index}
+            className={character === ":" ? "" : "inline-block w-[0.5em] text-center"}
+          >
+            {character}
+          </span>
+        ))}
+      </span>
+    </>
   );
 }

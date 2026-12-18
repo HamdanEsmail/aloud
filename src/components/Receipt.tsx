@@ -11,7 +11,8 @@ import type { Session } from "../lib/types";
 import { usePlayback } from "../lib/usePlayback";
 import { CopyLink } from "./CopyLink";
 import { Play, Spinner } from "./Icons";
-import { Exchange, Reading } from "./Script";
+import { Score } from "./Paper";
+import { Page, Reading } from "./Script";
 import { Sheet } from "./Sheet";
 
 /**
@@ -24,16 +25,27 @@ import { Sheet } from "./Sheet";
 const ENDINGS: Record<NonNullable<Session["finishReason"]>, string> = {
   "all-proven": "It ended when every idea was explained.",
   rounds: "It ended after the last follow-up question.",
-  "ended-early": "The learner ended it early.",
+  "ended-early": "It was stopped early.",
 };
 
 const ORIGINS: Record<Session["origin"], string> = {
-  sample: "This is a sample exam. Its marking sheet ships with Aloud.",
+  sample: "This is one of the sample exams. Its list of ideas ships with Aloud.",
   notes:
-    "This exam was written by the AI examiner from pasted notes. Each idea on the sheet had to point at a passage of those notes, and the code checked that the passage was really there.",
+    "The AI examiner wrote this exam from pasted notes. Every idea on the list had to point at a line in those notes, and code checked the line was really there.",
   topic:
-    "This exam was drafted by the AI examiner from a topic name alone, so its marking sheet was not checked against any source.",
+    "The AI examiner drafted this exam from a topic name alone, so nothing checked its list of ideas against a source.",
 };
+
+/** What the examiner scrawls next to the score. A little cheek for full marks, never for a miss. */
+function verdict(proven: number, total: number, answers: number, mine: boolean): string {
+  if (answers === 0) return "nothing was answered on this one.";
+  if (total > 0 && proven === total) return mine ? "OK fine, you know this." : "full marks.";
+  if (proven / Math.max(total, 1) >= 0.6) {
+    return mine ? "so close. the list shows what's left." : "so close.";
+  }
+  if (proven > 0) return mine ? "good start. the list shows what to look at again." : "a good start.";
+  return mine ? "not there yet. the list shows what to look at." : "not there yet.";
+}
 
 export function Receipt({ session, isOwner }: { session: Session; isOwner: boolean }) {
   const [active, setActive] = useState<string | null>(null);
@@ -72,36 +84,59 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
     rows.current[playingRound]?.scrollIntoView({ block: "nearest" });
   }, [playingRound]);
 
+  const total = session.concepts.length;
   const proven = session.concepts.filter((idea) => idea.status === "proven").length;
   const voiced = session.answers.filter((answer) => answer.via === "voice").length;
   const typed = session.answers.length - voiced;
-  const how = [voiced > 0 && `${voiced} spoken`, typed > 0 && `${typed} typed`]
+  const how = [voiced > 0 && `${voiced} out loud`, typed > 0 && `${typed} typed`]
     .filter(Boolean)
     .join(", ");
-  const date = new Date(session.endedAt ?? session.startedAt).toLocaleDateString(undefined, {
+  const ended = new Date(session.endedAt ?? session.startedAt);
+  const date = ended.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  const stampDate = ended.toLocaleDateString(undefined, {
     year: "numeric",
-    month: "long",
+    month: "short",
     day: "numeric",
   });
   const examKey = session.examKey;
+  const whose = isOwner ? "your answer" : "their answer";
 
   return (
     <article>
-      <header className="pt-8 pb-8 sm:pt-12 sm:pb-10">
-        <h1 className={looks.h1}>{session.title}</h1>
-        <p className="mt-4 text-5xl leading-none font-extrabold tracking-tight sm:text-6xl">
-          {proven} of {session.concepts.length}{" "}
-          <span className="text-2xl tracking-normal sm:text-3xl">
-            {session.concepts.length === 1 ? "idea" : "ideas"} explained
-          </span>
-        </p>
-        <p className="mt-4 max-w-2xl text-soft">
-          Receipt for an oral exam taken on {date}, in {session.answers.length}{" "}
+      <header className="pt-7 pb-9 sm:pt-10">
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
+          <div className="min-w-0 flex-1 basis-[22rem]">
+            <p className="hand text-[1.6rem] text-pen">the receipt</p>
+            <h1 className={`mt-1.5 ${looks.h1}`}>{session.title}</h1>
+            <p className="hand mt-4 text-[1.9rem] text-pen">
+              {verdict(proven, total, session.answers.length, isOwner)}
+            </p>
+          </div>
+          <div className="flex items-center gap-5">
+            <p>
+              <Score
+                proven={proven}
+                total={total}
+                className="w-[6.5rem] -rotate-6 text-[2.9rem] sm:w-[9.5rem] sm:text-[4.2rem]"
+                delay={300}
+              />
+              <span className="sr-only"> ideas explained</span>
+            </p>
+            <p className="stamp">
+              Marked {stampDate}
+              <br />
+              quotes checked by code
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-6 max-w-2xl text-soft">
+          Taken on {date} in {session.answers.length}{" "}
           {session.answers.length === 1 ? "answer" : "answers"}
           {how && ` (${how})`}. {session.finishReason && ENDINGS[session.finishReason]}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           {examKey && (
             <button
               type="button"
@@ -110,7 +145,7 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
               className={looks.primary}
             >
               {starting !== null && <Spinner />}
-              {isOwner ? "Try this exam again" : "Take this exam yourself"}
+              {isOwner ? "Go again" : "Try this one yourself"}
             </button>
           )}
           {session.answers.length > 0 && (
@@ -125,7 +160,7 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
               ) : (
                 <Play />
               )}
-              {playing ? "Stop the playback" : "Play it back"}
+              {playing ? "Stop" : "Play it back"}
             </button>
           )}
           {examKey && <CopyLink look="link" label="Copy exam link" path={`/e/${examKey}`} />}
@@ -137,10 +172,10 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
         )}
       </header>
 
-      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <section aria-label="What was said" className="min-w-0 space-y-8">
+      <div className="grid gap-x-10 gap-y-10 desk:grid-cols-[minmax(0,1fr)_19rem]">
+        <section aria-label="What was said" className="min-w-0 space-y-10">
           {session.answers.length === 0 && (
-            <p className="text-soft">The exam was ended before any answer was given.</p>
+            <p className="text-soft">This one was stopped before any answer was given.</p>
           )}
           {session.answers.map((answer, index) => {
             // During playback, answers still to come keep their place but stay unseen.
@@ -155,39 +190,40 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
                 className={`scroll-my-6 ${toCome ? "invisible" : ""}`}
                 aria-hidden={toCome}
               >
-                <Exchange
+                <Page
+                  number={answer.round + 1}
                   question={answer.question}
-                  questionNote={`question ${answer.round + 1}`}
-                  speaker={isOwner ? "You" : "Learner"}
-                  speakerNote={howGiven(answer)}
+                  by={`${whose} (${howGiven(answer)})`}
                   text={answer.text}
                   marks={view.marks[index]}
+                  all={marks[index]}
                   active={active}
                   onActive={setActive}
                   limit={now ? frame.chars : undefined}
+                  caret={now && frame.phase === "speaking"}
                   stagger={frame === null ? 160 : 0}
+                  tape={index === 0}
+                  holes
                 >
-                  {now && frame.phase === "marking" && (
-                    <Reading>The examiner reads the whole answer before marking it.</Reading>
-                  )}
-                </Exchange>
+                  {now && frame.phase === "marking" && <Reading>reading the whole answer</Reading>}
+                </Page>
               </div>
             );
           })}
 
-          <section aria-labelledby="checked" className="border-t border-line pt-6 sm:pl-[7rem]">
-            <h2 id="checked" className="font-bold">
-              How this was checked
+          <section aria-labelledby="checked" className="border-t-2 border-dashed border-line pt-6">
+            <h2 id="checked" className={looks.h3}>
+              How this got checked
             </h2>
-            <div className="mt-2 max-w-2xl space-y-2 text-[0.95rem] text-soft">
+            <div className="mt-2 max-w-2xl space-y-2 text-base text-soft">
               <p>
-                An AI examiner read each answer and had to back every verdict with a quote. The code
-                then searched for each quote, word for word, in what was actually said.{" "}
+                An AI examiner read each answer and had to back every mark with a quote. Then plain
+                code looked for each quote, word for word, in what was actually said.{" "}
                 {session.rejectedQuotes > 0
                   ? `${session.rejectedQuotes} ${
-                      session.rejectedQuotes === 1 ? "verdict was" : "verdicts were"
-                    } thrown out because the quote was not there.`
-                  : "No verdict had to be thrown out."}
+                      session.rejectedQuotes === 1 ? "mark was" : "marks were"
+                    } thrown out because the quote wasn't there.`
+                  : "Nothing had to be thrown out."}
               </p>
               <p>{ORIGINS[session.origin]}</p>
               {session.judgedBy && <p>Examiner model: {session.judgedBy}</p>}
@@ -196,12 +232,13 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
         </section>
 
         <aside>
-          <div className="lg:sticky lg:top-6">
+          <div className="desk:sticky desk:top-6">
             <Sheet
               ideas={view.ideas}
               flags={view.flags}
               judging={frame?.phase === "marking"}
               done={!playing}
+              numbered={session.answers.length > 1}
               active={active}
               onActive={setActive}
             />

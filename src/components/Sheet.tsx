@@ -1,13 +1,14 @@
 import { mistakeLetter, mistakeRef } from "../lib/marks";
 import { asSentence } from "../lib/text";
 import type { Idea, Session } from "../lib/types";
-import { Cross, Tick } from "./Icons";
+import { Box, Cross, Tick } from "./Pen";
 
 /**
- * The marking sheet: the ideas the examiner listens for, and where each stands.
+ * The examiner's list: the ideas it is listening for, and where each stands.
+ * It is drawn as an index card lying next to the answer paper.
  *
  * Two things feed it. The stored status of an idea changes only when the
- * examiner has marked an answer. The "hearing this" hint is live: it comes
+ * examiner has marked an answer. The "heard that" hint is live: it comes
  * from the captions and shows up while the person is still talking.
  */
 
@@ -21,24 +22,25 @@ function shownAs(idea: Idea, warm: string[], judging: boolean): Shown {
   return idea.status;
 }
 
-function caption(idea: Idea, shown: Shown, done: boolean): string {
+/** What the examiner jots next to an idea. */
+function jotting(idea: Idea, shown: Shown, done: boolean, numbered: boolean): string {
   switch (shown) {
     case "proven":
-      return idea.round === null ? "Explained" : `Explained in answer ${idea.round + 1}`;
+      return numbered && idea.round !== null ? `got it, in answer ${idea.round + 1}` : "got it";
     case "wrong":
-      return "Said incorrectly";
+      return "not quite";
     case "mentioned":
-      return "Mentioned, not explained";
+      return done ? "named, not explained" : "named it. now say how.";
     case "hearing":
-      return "Hearing this";
+      return "heard that…";
     case "checking":
-      return "Being checked";
+      return "checking…";
     case "idle":
-      return done ? "Not covered" : "Not heard yet";
+      return done ? "didn't come up" : "not yet";
   }
 }
 
-/** The pen stroke on an idea's name. Yellow means it came up; green means it counted. */
+/** The highlighter on an idea's name. Yellow means it came up; green means it counted. */
 const PEN: Record<Shown, string> = {
   idle: "",
   checking: "",
@@ -48,6 +50,16 @@ const PEN: Record<Shown, string> = {
   wrong: "mark mark-wrong animate-draw",
 };
 
+/** Red pen once the examiner has decided, pencil while it is still open. */
+const DECIDED: Record<Shown, boolean> = {
+  idle: false,
+  checking: false,
+  hearing: false,
+  mentioned: true,
+  proven: true,
+  wrong: true,
+};
+
 export function Sheet({
   ideas,
   flags = [],
@@ -55,8 +67,10 @@ export function Sheet({
   judging = false,
   done = false,
   compact = false,
+  numbered = false,
   active = null,
   onActive,
+  className = "",
 }: {
   ideas: Idea[];
   flags?: Flag[];
@@ -65,66 +79,66 @@ export function Sheet({
   judging?: boolean;
   /** The exam is over, so the answer key may be shown. */
   done?: boolean;
-  /** Leave out the quotes, for when the marked script sits right beside the sheet. */
+  /** Leave out the examiner's notes, for when the card has to stay small. */
   compact?: boolean;
+  /** Say which answer an idea was explained in. Only worth it after the first. */
+  numbered?: boolean;
   active?: string | null;
-  /** Pointing at a row outlines its passage in the script. */
+  /** Pointing at a row outlines its passage on the paper. */
   onActive?: (refId: string | null) => void;
+  className?: string;
 }) {
   const proven = ideas.filter((idea) => idea.status === "proven").length;
   const point = (refId: string) => ({
     onMouseEnter: () => onActive?.(refId),
     onMouseLeave: () => onActive?.(null),
   });
+  const row = (refId: string) =>
+    `grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-2.5 border-b border-rule px-5 py-2.5 transition-colors ${
+      active === refId ? "bg-desk/60" : ""
+    }`;
 
   return (
-    <section aria-label="Marking sheet">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-bold">Marking sheet</h2>
-        <p className="text-sm text-soft" aria-live="polite">
-          <span className="text-base font-bold text-ink tabular-nums">
-            {proven} of {ideas.length}
-          </span>{" "}
-          explained
+    <section aria-label="What the examiner is listening for" className={`card pb-5 ${className}`}>
+      <div className="flex items-end justify-between gap-3 border-b-2 border-margin px-5 pt-3.5 pb-1">
+        <h2 className="hand text-[1.75rem] text-pen">listening for…</h2>
+        <p className="hand text-[1.6rem] text-pen" aria-live="polite">
+          <span aria-hidden="true">
+            {proven}/{ideas.length}
+          </span>
+          <span className="sr-only">
+            {proven} of {ideas.length} explained
+          </span>
         </p>
       </div>
 
-      <ol className="mt-3 border-b border-line">
+      <ol>
         {ideas.map((idea, index) => {
           const shown = shownAs(idea, warm, judging);
           return (
-            <li
-              key={idea.id}
-              {...point(idea.id)}
-              className={`grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 border-t border-line py-3 transition-colors ${
-                active === idea.id ? "bg-wash" : ""
-              }`}
-            >
-              <Box shown={shown} />
+            <li key={idea.id} {...point(idea.id)} className={row(idea.id)}>
+              <Check shown={shown} />
               <div className="min-w-0">
                 <p className="leading-snug font-semibold">
-                  <span className="mr-1.5 font-normal text-soft tabular-nums">{index + 1}</span>
+                  <span className="hand mr-1.5 text-[1.3rem] text-pen">{index + 1}</span>
                   {/* The key restarts the pen stroke whenever the idea changes state. */}
                   <span key={shown} className={PEN[shown]}>
                     {idea.label}
                   </span>
                 </p>
-                <p className="mt-0.5 text-sm text-soft">{caption(idea, shown, done)}</p>
-                {!compact && idea.quote && (shown === "proven" || shown === "wrong") && (
-                  <p className="mt-1.5 line-clamp-3 text-[0.95rem] leading-snug">
-                    &ldquo;{idea.quote}&rdquo;
-                  </p>
-                )}
-                {!compact && idea.note && shown !== "checking" && shown !== "hearing" && (
-                  <p className="mt-1 text-sm leading-snug text-soft">{asSentence(idea.note)}</p>
+                <p className={`hand text-[1.3rem] ${DECIDED[shown] ? "text-pen" : "text-pencil"}`}>
+                  {jotting(idea, shown, done, numbered)}
+                </p>
+                {!compact && idea.note && (shown === "proven" || shown === "mentioned") && (
+                  <p className="mt-0.5 text-base leading-snug text-soft">{asSentence(idea.note)}</p>
                 )}
                 {done && shown !== "proven" && idea.detail && (
-                  <p className="mt-2 text-sm leading-snug">
-                    <span className="font-semibold">A full explanation covers:</span> {idea.detail}
+                  <p className="mt-1.5 text-base leading-snug">
+                    <span className="font-semibold">A full answer covers:</span> {idea.detail}
                   </p>
                 )}
                 {done && shown !== "proven" && idea.source && (
-                  <p className="mt-1.5 text-sm leading-snug text-soft">
+                  <p className="mt-1.5 text-base leading-snug text-soft">
                     <span className="font-semibold text-ink">In the notes:</span> &ldquo;
                     {idea.source}&rdquo;
                   </p>
@@ -137,31 +151,21 @@ export function Sheet({
 
       {flags.length > 0 && (
         <>
-          <h3 className="mt-6 font-bold">Mistakes caught</h3>
-          <ol className="mt-3 border-b border-line">
+          <h3 className="hand border-b border-rule px-5 pt-4 pb-1 text-[1.5rem] text-pen">
+            not quite right
+          </h3>
+          <ol>
             {flags.map((flag, index) => (
               <li
                 key={flag.id}
                 {...point(mistakeRef(flag.id))}
-                className={`grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 border-t border-line py-3 transition-colors ${
-                  active === mistakeRef(flag.id) ? "bg-wash" : ""
-                }`}
+                className={row(mistakeRef(flag.id))}
               >
-                <Box shown="wrong" />
-                <div className="min-w-0">
-                  <p className="leading-snug font-semibold">
-                    <span className="mr-1.5 font-normal text-soft">{mistakeLetter(index)}</span>
-                    <span className="mark mark-wrong animate-draw">{flag.label}</span>
-                  </p>
-                  {!compact && (
-                    <p className="mt-1.5 line-clamp-3 text-[0.95rem] leading-snug">
-                      &ldquo;{flag.quote}&rdquo;
-                    </p>
-                  )}
-                  {flag.note && (
-                    <p className="mt-1 text-sm leading-snug text-soft">{asSentence(flag.note)}</p>
-                  )}
-                </div>
+                <Check shown="wrong" />
+                <p className="min-w-0 leading-snug font-semibold">
+                  <span className="hand mr-1.5 text-[1.3rem] text-pen">{mistakeLetter(index)}</span>
+                  <span className="mark mark-wrong animate-draw">{flag.label}</span>
+                </p>
               </li>
             ))}
           </ol>
@@ -171,38 +175,25 @@ export function Sheet({
   );
 }
 
-/** The tick box at the start of a row. Its shape says the same thing as the colour. */
-function Box({ shown }: { shown: Shown }) {
-  const base = "mt-0.5 flex size-5 items-center justify-center rounded-[5px] border-[1.5px]";
-  if (shown === "proven") {
-    return (
-      <span className={`${base} animate-rise border-proven bg-proven text-white`}>
-        <Tick />
-      </span>
-    );
-  }
-  if (shown === "wrong") {
-    return (
-      <span className={`${base} border-wrong bg-wrong text-white`}>
-        <Cross />
-      </span>
-    );
-  }
-  if (shown === "hearing" || shown === "checking") {
-    return (
-      <span className={`${base} ${shown === "hearing" ? "border-hearing" : "border-faint"}`}>
+/** The tick box at the start of a row. What is drawn in it says the same thing as the colour. */
+function Check({ shown }: { shown: Shown }) {
+  return (
+    <span className="relative mt-0.5 block size-5 text-pencil">
+      <Box className="size-5" />
+      {shown === "proven" && <Tick className="absolute -top-1.5 left-0.5 size-6 text-pen" />}
+      {shown === "wrong" && <Cross className="absolute top-0.5 left-0.5 size-4 text-pen" />}
+      {shown === "mentioned" && (
+        <span className="hand absolute inset-0 grid place-items-center text-[1.3rem] leading-none text-pen">
+          ~
+        </span>
+      )}
+      {(shown === "hearing" || shown === "checking") && (
         <span
-          className={`size-2 animate-blink rounded-full ${shown === "hearing" ? "bg-hearing" : "bg-faint"}`}
+          className={`absolute inset-0 m-auto size-2 animate-blink rounded-full ${
+            shown === "hearing" ? "bg-hearing" : "bg-pencil"
+          }`}
         />
-      </span>
-    );
-  }
-  if (shown === "mentioned") {
-    return (
-      <span className={`${base} border-hearing`}>
-        <span className="h-[1.5px] w-2.5 bg-hearing" />
-      </span>
-    );
-  }
-  return <span className={`${base} border-faint`} />;
+      )}
+    </span>
+  );
 }

@@ -18,8 +18,12 @@ export type Mark = {
   tag: string;
   /** The row on the marking sheet this passage belongs to. */
   refId: string;
-  /** Read out by screen readers, and shown on hover. */
+  /** Read out by screen readers in place of the tick or cross. */
   title: string;
+  /** The name of the idea or the mistake. */
+  label: string;
+  /** What the examiner wrote about the passage, if anything. */
+  note: string | null;
 };
 
 const LETTERS = "abcdefghij";
@@ -59,7 +63,9 @@ export function marksFor(
       kind: idea.status,
       tag: String(index + 1),
       refId: idea.id,
-      title: `Idea ${index + 1}, ${idea.status === "proven" ? "explained" : "said incorrectly"}: ${idea.label}`,
+      title: `Idea ${index + 1}, ${idea.status === "proven" ? "explained" : "not quite right"}: ${idea.label}`,
+      label: idea.label,
+      note: idea.note,
     });
   });
 
@@ -73,6 +79,8 @@ export function marksFor(
       tag: mistakeLetter(index),
       refId: mistakeRef(flag.id),
       title: `Mistake ${mistakeLetter(index)}: ${flag.label}`,
+      label: flag.label,
+      note: flag.note ?? null,
     });
   });
 

@@ -1,54 +1,60 @@
 @import "tailwindcss";
 
 /*
-  The look of Aloud: a marked exam script.
+  The look of Aloud: an exam paper that has been marked.
 
-  An oral exam leaves one thing behind: what you said, with the examiner's
-  marks on it. So the page is white paper, the text is black ink, and the only
-  colour is three highlighter pens. Each pen means one thing everywhere:
+  Everything on the page is something you could find on a desk after an exam.
+  Your words are typed on lined paper. The examiner writes in red pen. Three
+  highlighters do the marking, and each one means the same thing everywhere:
 
     green   you explained this
-    yellow  this came up, but was not explained yet
-    pink    this was said incorrectly
+    yellow  this came up, but you have not explained it yet
+    pink    this was not right
 
-  Nothing else on the page is coloured, so a colour always carries a verdict.
+  A colour is never the only signal. Green always comes with a tick, pink with
+  a cross and a wavy underline, yellow with a note in handwriting.
 */
 @theme {
   /*
-    Atkinson Hyperlegible Next, made by the Braille Institute so that no letter
-    can be mistaken for another. It is open source (SIL Open Font License; the
-    licence is served at /licenses/atkinson-hyperlegible-next-OFL.txt).
+    Four typefaces, each with one job. All four are open source (SIL Open Font
+    License) and ship with the site; the licences are in /licenses.
   */
-  --font-sans:
-    "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-type: "Courier Prime", "Courier New", ui-monospace, monospace;
+  --font-hand: "Caveat Variable", "Segoe Print", "Bradley Hand", cursive;
 
-  --color-page: #ffffff;
-  --color-ink: #14171a;
-  --color-soft: #545b66;
-  --color-faint: #8b929c;
-  --color-line: #dde1e6;
-  --color-wash: #f3f5f7;
+  --color-desk: #f1eadb;
+  --color-paper: #fffdf5;
+  --color-ink: #1b1915;
+  --color-soft: #5b5347;
+  --color-pencil: #6f675a;
+  --color-line: #cdbf9f;
+  --color-rule: #c3d5ea;
+  --color-margin: #f0a4a4;
+  --color-pen: #c8202a;
+  --color-note: #ffe873;
 
-  /* Each pen has two shades: the stroke, and a dark ink for small text and icons. */
-  --color-proven: #17663a;
-  --color-proven-mark: #aef0b6;
-  --color-hearing: #765000;
-  --color-hearing-mark: #ffe566;
-  --color-wrong: #a81c40;
-  --color-wrong-mark: #ffc2d2;
+  /* Each highlighter is see-through, so the lines of the paper show under it. */
+  --color-proven-mark: rgb(128 214 96 / 0.5);
+  --color-hearing-mark: rgb(255 214 0 / 0.62);
+  --color-wrong-mark: rgb(255 105 140 / 0.42);
+  --color-hearing: #6b4e00;
+
+  /* From this width up there is room for two things side by side. */
+  --breakpoint-desk: 56rem;
 
   --animate-draw: draw 700ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
   --animate-rise: rise 380ms ease-out both;
   --animate-blink: blink 1.4s ease-in-out infinite;
-  --animate-sweep: sweep 1.3s ease-in-out infinite;
 
   /* A highlighter stroke being drawn across the words, left to right. */
   @keyframes draw {
     from {
-      background-size: 0% 82%;
+      background-size: 0% 84%;
     }
     to {
-      background-size: 100% 82%;
+      background-size: 100% 84%;
     }
   }
   @keyframes rise {
@@ -70,97 +76,398 @@
       opacity: 0.25;
     }
   }
-  @keyframes sweep {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(350%);
-    }
+}
+
+/* A pen stroke being drawn. Each stroke is given a length of 1 in its SVG. */
+@keyframes ink {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* The yellow swipe behind the last words of the headline. */
+@keyframes swipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -5% 0 0);
   }
 }
 
-html {
-  background: var(--color-page);
-  color: var(--color-ink);
-  color-scheme: light;
-  scroll-behavior: smooth;
+:root {
+  /* Paper grain: a tile of faint brown specks, laid over the desk and the paper. */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-body {
-  font-family: var(--font-sans);
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+@layer base {
+  html {
+    background-color: var(--color-desk);
+    background-image: var(--grain);
+    color: var(--color-ink);
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: rgb(255 214 0 / 0.55);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
+@layer components {
+  /* ---------------------------------------------------------------- */
+  /* Type                                                             */
+  /* ---------------------------------------------------------------- */
 
-p,
-li {
-  text-wrap: pretty;
-}
+  /* Headlines: Fraunces at its softest and wonkiest, so it looks drawn, not set. */
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 1;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
 
-::selection {
-  background: var(--color-hearing-mark);
-}
+  /* The examiner's handwriting. */
+  .hand {
+    font-family: var(--font-hand);
+    font-weight: 700;
+    line-height: 1.05;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-  border-radius: 3px;
-}
+  /* ---------------------------------------------------------------- */
+  /* Paper                                                            */
+  /* ---------------------------------------------------------------- */
 
-/*
-  The highlighter stroke. It is a background, not a box, so on a passage that
-  runs over several lines the stroke carries on from the end of one line to
-  the start of the next, the way a pen would.
-*/
-.mark {
-  color: inherit;
-  background-color: transparent;
-  background-image: linear-gradient(var(--pen), var(--pen));
-  background-repeat: no-repeat;
-  /* A little shorter than the line, so marked lines do not merge into a block. */
-  background-size: 100% 82%;
-  background-position: 0 55%;
-  padding: 0.1em 0.14em;
-  margin: 0 -0.14em;
-  -webkit-box-decoration-break: slice;
-  box-decoration-break: slice;
-}
-.mark-proven {
-  --pen: var(--color-proven-mark);
-}
-.mark-hearing {
-  --pen: var(--color-hearing-mark);
-}
-.mark-wrong {
-  --pen: var(--color-wrong-mark);
-  /* A second cue besides colour: mistakes are also underlined. */
-  text-decoration: underline wavy var(--color-wrong);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
-}
-/* The passage that belongs to the row being pointed at on the marking sheet. */
-.mark-active {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 1px;
-}
+  /*
+    A sheet of lined paper. `--rule` is the distance between two blue lines,
+    and everything written on the sheet uses it as its line height, so the
+    words sit on the lines however long the answer gets.
+  */
+  .paper {
+    --rule: 2rem;
+    --gutter: 1.75rem;
+    --inset: 0.7rem;
+    --top: 1.75rem;
+    position: relative;
+    padding: var(--top) 1rem var(--rule) calc(var(--gutter) + var(--inset));
+    border-radius: 3px;
+    background-color: var(--color-paper);
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent calc(var(--gutter) - 2px),
+        var(--color-margin) calc(var(--gutter) - 2px) var(--gutter),
+        transparent var(--gutter)
+      ),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0 calc(var(--rule) - 1px),
+        var(--color-rule) calc(var(--rule) - 1px) var(--rule)
+      ),
+      var(--grain);
+    /* The blue lines start under the first row of words and stop short of the bottom edge. */
+    background-position:
+      0 0,
+      0 calc(var(--top) - 0.3rem),
+      0 0;
+    background-size:
+      auto,
+      100% calc(100% - var(--top) - 0.2rem),
+      auto;
+    background-repeat: repeat, no-repeat, repeat;
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.06),
+      0 26px 44px -22px rgb(70 45 10 / 0.45);
+    font-family: var(--font-type);
+    font-size: 1.0625rem;
+    line-height: var(--rule);
+  }
 
-/* The small number or letter after a marked passage, pointing at its row on the sheet. */
-.mark-tag {
-  font-size: 0.62em;
-  font-weight: 800;
-  line-height: 0;
-  /* Stays an ordinary inline letter, so it can never wrap away from its passage. */
-  margin-left: 0.2em;
-  vertical-align: super;
+  /* Anything written on the sheet keeps to the lines. */
+  .paper p,
+  .paper li,
+  .paper .hand {
+    line-height: var(--rule);
+    text-wrap: wrap;
+  }
+
+  @media (width >= 40rem) {
+    .paper {
+      --gutter: 4.25rem;
+      --inset: 1.1rem;
+      padding-right: 1.75rem;
+    }
+    /* Three punched holes down the margin, with the desk showing through. */
+    .paper.holes {
+      min-height: 20rem;
+    }
+    .paper.holes::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0.6rem;
+      width: 1.4rem;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          circle at 50% 4rem,
+          var(--color-desk) 0 0.5rem,
+          rgb(70 45 10 / 0.22) 0.5rem 0.56rem,
+          transparent 0.6rem
+        ),
+        radial-gradient(
+          circle at 50% 50%,
+          var(--color-desk) 0 0.5rem,
+          rgb(70 45 10 / 0.22) 0.5rem 0.56rem,
+          transparent 0.6rem
+        ),
+        radial-gradient(
+          circle at 50% calc(100% - 4rem),
+          var(--color-desk) 0 0.5rem,
+          rgb(70 45 10 / 0.22) 0.5rem 0.56rem,
+          transparent 0.6rem
+        );
+    }
+  }
+
+  /* A strip of sticky tape holding a sheet down. */
+  .tape {
+    position: absolute;
+    z-index: 1;
+    top: -0.9rem;
+    left: 42%;
+    width: 7.25rem;
+    height: 1.9rem;
+    background: rgb(255 213 94 / 0.72);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    transform: rotate(-3deg);
+    pointer-events: none;
+  }
+
+  /* A box to type in that carries on the lines of the sheet, and scrolls its own lines. */
+  .lined {
+    display: block;
+    /*
+      A little wider than its column, with the same amount of padding, so the
+      words line up with the question above and the focus outline has room.
+    */
+    width: calc(100% + 1rem);
+    height: calc(var(--rule) * var(--rows, 6));
+    min-height: calc(var(--rule) * 3);
+    margin: 0 -0.5rem;
+    padding: 0 0.5rem;
+    border: 0;
+    /* A fixed number of lines. Longer text scrolls, and the lines scroll with it. */
+    resize: none;
+    background-color: var(--color-paper);
+    background-image:
+      repeating-linear-gradient(
+        180deg,
+        transparent 0 calc(var(--rule) - 1px),
+        var(--color-rule) calc(var(--rule) - 1px) var(--rule)
+      ),
+      var(--grain);
+    background-position:
+      0 -0.3rem,
+      0 0;
+    background-attachment: local;
+    font: inherit;
+    line-height: var(--rule);
+  }
+  .lined::placeholder {
+    color: var(--color-pencil);
+    opacity: 1;
+  }
+  .lined:focus-visible {
+    outline: 2px dashed var(--color-pencil);
+    outline-offset: 0;
+  }
+
+  /* An index card: the list of ideas, a sample exam. */
+  .card {
+    position: relative;
+    border-radius: 3px;
+    background-color: var(--color-paper);
+    background-image: var(--grain);
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.05),
+      0 16px 28px -18px rgb(70 45 10 / 0.5);
+  }
+
+  /* A yellow sticky note. */
+  .sticky-note {
+    position: relative;
+    background-color: var(--color-note);
+    background-image: var(--grain);
+    box-shadow: 0 16px 22px -14px rgb(60 40 0 / 0.55);
+  }
+
+  /* A rubber stamp. The filter roughens its edges, the way ink on paper does. */
+  .stamp {
+    display: inline-block;
+    padding: 0.5rem 0.7rem;
+    border: 4px double var(--color-pen);
+    border-radius: 8px;
+    color: var(--color-pen);
+    font-family: var(--font-type);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    rotate: -5deg;
+    filter: url(#inky);
+  }
+  @media (width >= 40rem) {
+    .stamp {
+      padding: 0.55rem 0.95rem;
+      font-size: 0.95rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Marks                                                            */
+  /* ---------------------------------------------------------------- */
+
+  /*
+    The highlighter stroke. It is a background, not a box, so on a passage
+    that runs over several lines the stroke carries on from the end of one
+    line to the start of the next, the way a pen would.
+  */
+  .mark {
+    color: inherit;
+    background-color: transparent;
+    background-image: linear-gradient(var(--hl), var(--hl));
+    background-repeat: no-repeat;
+    /* A little shorter than the line, so marked lines do not merge into a block. */
+    background-size: 100% 84%;
+    background-position: 0 58%;
+    padding: 0.1em 0.18em;
+    margin: 0 -0.18em;
+    /* Uneven corners at the two ends of the stroke. */
+    border-radius: 0.5em 0.2em 0.6em 0.25em / 0.4em 0.7em 0.3em 0.6em;
+    -webkit-box-decoration-break: slice;
+    box-decoration-break: slice;
+  }
+  .mark-proven {
+    --hl: var(--color-proven-mark);
+  }
+  .mark-hearing {
+    --hl: var(--color-hearing-mark);
+  }
+  .mark-wrong {
+    --hl: var(--color-wrong-mark);
+    /* A second cue besides colour: mistakes are also underlined, the way a teacher would. */
+    text-decoration: underline wavy var(--color-pen);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.24em;
+  }
+  /* The passage that belongs to the row being pointed at on the list of ideas. */
+  .mark-active {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 1px;
+  }
+
+  /*
+    The red tick and number written after a marked passage. It takes up no
+    height of its own, so however big the handwriting is, it never pushes the
+    lines of the sheet apart. It also carries no space before it, so it can
+    never be left alone at the start of the next line.
+  */
+  .tag {
+    position: relative;
+    top: -0.3em;
+    margin-left: 0.14em;
+    padding-left: 0.82em;
+    color: var(--color-pen);
+    font-family: var(--font-hand);
+    font-size: 1.4em;
+    font-weight: 700;
+    line-height: 0;
+    user-select: none;
+  }
+  .tag svg {
+    position: absolute;
+    bottom: 0.3em;
+    left: 0;
+    width: 0.8em;
+    height: 0.8em;
+  }
+
+  /* Anything drawn by the pen arrives as a stroke, not all at once. */
+  .ink path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    animation: ink 420ms ease-out forwards;
+    animation-delay: var(--delay, 0ms);
+  }
+  .ink path + path {
+    animation-delay: calc(var(--delay, 0ms) + 170ms);
+  }
+
+  /* The yellow highlighter swipe behind the last words of the headline. */
+  .swipe {
+    position: relative;
+    z-index: 0;
+    white-space: nowrap;
+  }
+  .swipe::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 14% -3% 3% -4%;
+    background: #ffe24f;
+    border-radius: 10px 22px 12px 18px / 18px 10px 20px 12px;
+    transform: rotate(-1.4deg);
+    transform-origin: left center;
+    filter: url(#rough);
+    animation: swipe 700ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /*
+    A blinking block where the next word will land. It has no width of its
+    own, so the words around it do not move when it appears.
+  */
+  .caret {
+    position: relative;
+  }
+  .caret::after {
+    content: "";
+    position: absolute;
+    bottom: 0.12em;
+    left: 0.15em;
+    width: 0.55em;
+    height: 1.05em;
+    background: var(--color-ink);
+    animation: var(--animate-blink);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

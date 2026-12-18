@@ -1,14 +1,15 @@
 import { useMutation, useQuery } from "convex/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { AnswerPanel } from "../components/AnswerPanel";
 import { CopyLink } from "../components/CopyLink";
 import { Spinner } from "../components/Icons";
 import { Link } from "../components/Link";
+import { Paper } from "../components/Paper";
 import { Receipt } from "../components/Receipt";
-import { Exchange, Reading } from "../components/Script";
+import { Page, Reading } from "../components/Script";
 import { Sheet } from "../components/Sheet";
-import { Shell, Turn } from "../components/Shell";
+import { Shell } from "../components/Shell";
 import { messageFrom } from "../lib/errors";
 import { looks } from "../lib/looks";
 import { marksFor } from "../lib/marks";
@@ -57,10 +58,10 @@ export function SessionPage({ id }: { id: string }) {
     return (
       <Shell>
         <div className="py-16">
-          <h1 className={looks.h1}>This exam does not exist</h1>
-          <p className="mt-3 text-soft">The link may be mistyped, or the exam was removed.</p>
+          <h1 className={looks.h1}>Can&rsquo;t find that exam</h1>
+          <p className="mt-4 text-soft">Check the link? It might be mistyped, or the exam is gone.</p>
           <Link href="/" className={`mt-6 ${looks.primary}`}>
-            Go to the start
+            Back to the start
           </Link>
         </div>
       </Shell>
@@ -75,68 +76,80 @@ export function SessionPage({ id }: { id: string }) {
     );
   }
 
-  const speaker = ownerKey ? "You" : "Learner";
+  const whose = ownerKey ? "your answer" : "their answer";
   // While an answer is being marked it is still the newest thing on the page.
   const current = session.answers.find((answer) => answer.round === session.round);
   const earlier = session.answers.filter((answer) => answer.round < session.round);
+  const question = (
+    <p className="font-bold">
+      Q{session.round + 1}. {session.question}
+    </p>
+  );
 
   return (
     <Shell aside={<CopyLink label="Copy watch link" />}>
-      <header className="pt-8 pb-8 sm:pt-12 sm:pb-10">
+      <header className="pt-7 pb-8 sm:pt-10">
         <h1 className={looks.h1}>{session.title}</h1>
-        <p className="mt-2.5 max-w-2xl text-soft">
+        <p className="mt-4 max-w-2xl text-soft">
           {ownerKey
-            ? `Your exam. It ends when every idea on the sheet is explained, or after ${session.maxRounds} answers.`
-            : "You are watching this exam live. The words appear as they are said."}
+            ? `It's over when you've explained everything on the list, or after ${session.maxRounds} answers.`
+            : "You're watching this one live. The words show up as they're said."}
         </p>
       </header>
 
-      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <section aria-label="The exam" className="min-w-0 space-y-6">
-          <Turn who="Examiner" sub={`question ${session.round + 1} of up to ${session.maxRounds}`}>
-            <p className={looks.question}>{session.question}</p>
-          </Turn>
+      <div className="grid gap-x-10 gap-y-10 desk:grid-cols-[minmax(0,1fr)_19rem]">
+        <section aria-label="The exam" className="min-w-0">
+          <p className="hand mb-5 text-[1.5rem] text-pen">
+            question {session.round + 1} of up to {session.maxRounds}
+          </p>
 
           {session.status === "answering" && ownerKey && (
-            <Turn who="You">
+            <>
               <AnswerPanel
                 key={session.round}
                 session={session}
                 ownerKey={ownerKey}
                 typing={typing}
                 onTypingChange={setTyping}
+                question={question}
               />
               {session.round > 0 && <EndEarly session={session} ownerKey={ownerKey} />}
-            </Turn>
+            </>
           )}
 
           {session.status === "answering" && !ownerKey && (
-            <Turn who="Learner">
-              <Watching live={live ?? null} />
-            </Turn>
+            <Watching question={question} live={live ?? null} />
           )}
 
           {session.status !== "answering" && (
-            <Turn who={speaker} sub={current ? howGiven(current) : undefined}>
-              {current && <p className={looks.words}>{current.text}</p>}
+            <>
+              <Paper tape holes>
+                {question}
+                <p className="hand text-[1.4rem] text-pencil">
+                  {current ? `${whose} (${howGiven(current)})` : whose}
+                </p>
+                <p>{current?.text}</p>
+                {session.status === "judging" && <Reading>reading it now</Reading>}
+              </Paper>
               {session.status === "judging" && (
-                <Reading>
-                  The examiner is reading this answer. Each verdict needs a quote, and a quote that
-                  is not word for word in the answer is thrown out.
-                </Reading>
+                <p className="mt-6 max-w-xl text-soft">
+                  Every mark needs a quote, and a quote that isn&rsquo;t word for word in the answer
+                  gets thrown out.
+                </p>
               )}
               {session.status === "stalled" && <Stalled session={session} ownerKey={ownerKey} />}
-            </Turn>
+            </>
           )}
         </section>
 
-        <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="lg:sticky lg:top-6">
+        <aside className="desk:col-start-2 desk:row-span-2 desk:row-start-1">
+          <div className="desk:sticky desk:top-6">
             <Sheet
               ideas={session.concepts}
               flags={session.flags}
               warm={live?.warm ?? []}
               judging={session.status === "judging"}
+              numbered={session.round > 0}
               active={active}
               onActive={setActive}
             />
@@ -144,27 +157,25 @@ export function SessionPage({ id }: { id: string }) {
         </aside>
 
         {earlier.length > 0 && (
-          <section
-            aria-labelledby="earlier"
-            className="min-w-0 space-y-6 border-t border-line pt-8 lg:col-start-1"
-          >
-            <h2 id="earlier" className="font-bold">
+          <section aria-labelledby="earlier" className="min-w-0 desk:col-start-1">
+            <h2 id="earlier" className={looks.h3}>
               Marked so far
             </h2>
-            {earlier.map((answer) => (
-              <Exchange
-                key={answer.round}
-                question={answer.question}
-                questionNote={`question ${answer.round + 1}`}
-                speaker={speaker}
-                speakerNote={howGiven(answer)}
-                text={answer.text}
-                marks={marksFor(session, answer.round, answer.text)}
-                active={active}
-                onActive={setActive}
-                stagger={160}
-              />
-            ))}
+            <div className="mt-5 space-y-8">
+              {earlier.map((answer) => (
+                <Page
+                  key={answer.round}
+                  number={answer.round + 1}
+                  question={answer.question}
+                  by={`${whose} (${howGiven(answer)})`}
+                  text={answer.text}
+                  marks={marksFor(session, answer.round, answer.text)}
+                  active={active}
+                  onActive={setActive}
+                  stagger={160}
+                />
+              ))}
+            </div>
           </section>
         )}
       </div>
@@ -187,9 +198,9 @@ function Stalled({ session, ownerKey }: { session: Session; ownerKey: string | n
   }
 
   return (
-    <div className="mt-5">
+    <div className="mt-6">
       <p role="alert" className={looks.notice}>
-        {session.judgeError ?? "The examiner could not be reached."} The answer is saved.
+        {session.judgeError ?? "Couldn't reach the examiner."} Your answer is saved.
       </p>
       {ownerKey && (
         <div className="mt-4 flex flex-wrap gap-3">
@@ -205,7 +216,7 @@ function Stalled({ session, ownerKey }: { session: Session; ownerKey: string | n
             onClick={() => void run(() => finish({ sessionId: session.id, ownerKey }))}
             className={looks.secondary}
           >
-            End here and see the receipt
+            Stop here and see the receipt
           </button>
         </div>
       )}
@@ -219,33 +230,46 @@ function Stalled({ session, ownerKey }: { session: Session; ownerKey: string | n
 }
 
 /** What someone watching sees while the learner answers: their words, as they come. */
-function Watching({ live }: { live: Live | null }) {
+function Watching({ question, live }: { question: ReactNode; live: Live | null }) {
   const text = live?.text ?? "";
   return (
-    <div>
-      <p className="flex items-center gap-2 text-[0.95rem] font-semibold">
+    <Paper tape holes>
+      {question}
+      <p className="hand text-[1.4rem] text-pencil">
         {live?.speaking && (
-          <span aria-hidden="true" className="size-2 animate-blink rounded-full bg-ink" />
+          <span
+            aria-hidden="true"
+            className="mr-2 inline-block size-2.5 animate-blink rounded-full bg-pen"
+          />
         )}
-        {live?.speaking ? "Speaking now" : text ? "Writing an answer" : "Has not started answering"}
+        {live?.speaking ? "talking now" : text ? "typing an answer" : "hasn't started yet"}
       </p>
-      <p className={`mt-3 min-h-32 ${looks.words} ${text ? "" : "text-soft"}`} aria-live="polite">
-        {text || "Their words appear here as they answer."}
+      <p className="min-h-[calc(var(--rule)*5)]" aria-live="polite">
+        {text ? (
+          <>
+            {text}
+            {live?.speaking && <span aria-hidden="true" className="caret" />}
+          </>
+        ) : (
+          <span className="hand text-[1.45rem] text-pencil">
+            their words will show up here as they answer.
+          </span>
+        )}
       </p>
-    </div>
+    </Paper>
   );
 }
 
 function EndEarly({ session, ownerKey }: { session: Session; ownerKey: string }) {
   const finish = useMutation(api.sessions.finish);
   return (
-    <p className="mt-2 text-[0.95rem] text-soft">
+    <p className="mt-2 text-soft">
       <button
         type="button"
         onClick={() => void finish({ sessionId: session.id, ownerKey }).catch(() => undefined)}
         className={looks.link}
       >
-        End here and see the receipt
+        Stop here and see the receipt
       </button>
     </p>
   );

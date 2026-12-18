@@ -24,8 +24,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children;
     return (
       <div className="mx-auto max-w-xl px-6 py-24">
-        <h1 className={looks.h1}>This page hit an error</h1>
-        <p className="mt-3 text-soft">Your exam is saved. Reloading the page brings it back.</p>
+        <h1 className={looks.h1}>Something went wrong on this page</h1>
+        <p className="mt-4 text-soft">Your exam is saved. Reload and it comes right back.</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
