@@ -4,7 +4,7 @@
 - **Event:** Build Break
 - **What it does:** An oral exam for whatever you are studying: you pick a sample or paste your notes, explain the topic by voice or by typing, and an AI examiner marks each idea on a word-for-word quote from what you said. The receipt shows your words with the marks on them.
 - **Live app:** not deployed
-- **Repo:** none
+- **Repo:** https://github.com/HamdanEsmail/aloud
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (on Groq, tried in that order; they mark answers and write exams from notes); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-18T18:58:06Z
+- **Last updated:** 2026-12-18T19:52:25Z
 
 ## Partner evidence
 
@@ -22,7 +22,7 @@
 
 ## Log
 
-### 2026-12-18 - 1915900
+### 2026-12-18 - 04210c8
 First working version, started from Convex's React and Vite starter. You pick one
 of three sample topics, answer by typing, and get a receipt. A second screen on
 the same link sees the words and the "hearing this" hints as they arrive
@@ -36,7 +36,7 @@ The static-hosting component is registered so Convex can serve the site
 schema, indexes, queries, mutations, actions, scheduled functions, realtime
 queries, registered component.
 
-### 2026-12-18 - 6d3e222
+### 2026-12-18 - 08ab2cd
 First runs against the live services, on the dev deployment. A spoken answer
 works end to end, tested with a recording played in place of a microphone: the
 audio streams to AssemblyAI, the words appear as they are said, and the examiner
@@ -48,7 +48,7 @@ tries three models, not four, because one no longer exists on Groq
 (`convex/lib/llm.ts`). A page error now shows a reload screen instead of a blank
 page (`src/components/ErrorBoundary.tsx`).
 
-### 2026-12-18 - 6bf37bd
+### 2026-12-18 - 0d773f0
 Attacked the examiner with nine trick answers and fixed what slipped
 (`convex/probe.ts`). Orders to mark everything as explained, idea titles read
 off the page and confident nonsense earn no credit, while a correct explanation
@@ -58,7 +58,7 @@ rejected, and rejected ones are dropped (`convex/lib/prompt.ts`,
 `convex/lib/judging.ts`). All three models pass all nine. Each examiner run also
 logs what is left of Groq's free allowance (`convex/lib/llm.ts`).
 
-### 2026-12-18 - 5359f95
+### 2026-12-18 - ef311e9
 Learners can be examined on their own notes. The examiner writes the exam, and
 each idea on its marking sheet must point at a passage of the notes that the
 code finds there (`convex/exams.ts`, `convex/lib/builder.ts`). Each exam has its
@@ -68,7 +68,7 @@ played back (`src/components/Marked.tsx`, `src/lib/playback.ts`). Convex's rate
 limiter component caps the free AI allowance at 240 marked answers and 40
 written exams a day (`convex/usage.ts`). 94 tests pass. Nothing is uploaded yet.
 
-### 2026-12-18 - 2bd1de2
+### 2026-12-18 - 316b7c2
 The pages now look like an exam paper handed back by a teacher. Answers sit on
 lined paper in a typewriter face, the examiner's ticks, crosses and notes are in
 red pen, and the ideas to explain are on an index card beside the page
@@ -78,3 +78,12 @@ friendlier voice, error messages included (`src/pages/Home.tsx`,
 `convex/exams.ts`, `convex/sessions.ts`). Reloading in the middle of an answer no
 longer leaves old words on a watcher's screen (`src/components/AnswerPanel.tsx`).
 94 tests pass. Nothing is uploaded yet.
+
+### 2026-12-18 - dea7c36
+A test copy of the site is online. Convex's static-hosting component serves it
+from the development backend (`convex/convex.config.ts`, the `host:dev` script
+in `package.json`), and from that address the home page, a receipt link and a
+typed, marked answer all worked. The code is now public on GitHub, and the
+README shows the app with screenshots and a diagram of how the parts talk to
+each other (`README.md`, `docs/`). The launch on a production backend is still
+to come, so the live app line above stays empty until then.
