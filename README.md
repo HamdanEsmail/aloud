@@ -1,26 +1,26 @@
 # Aloud
 
-**An oral exam for whatever you are studying.**
+**Think you know it? Say it out loud.**
 
-Reading a page twice feels like knowing it. Explaining it with the page closed is the test. Aloud gives you that test: it asks a question, you answer out loud, and it marks which ideas you explained, with your own words quoted as the proof.
+Aloud is an oral exam for whatever you are studying. Reading a page twice feels like knowing it. Explaining it with the page closed is the test. Aloud gives you that test: it asks a question, you answer out loud, and it marks you the way a teacher with a red pen would, with every tick pointing at the exact words that earned it.
 
 ## What you do
 
-1. **Bring something to be examined on.** Paste your notes, name a topic, or pick one of three sample exams.
-2. **Read the marking sheet.** It lists the three to six ideas a full explanation would cover. You see their names, not the answers.
-3. **Answer out loud,** or by typing. Your words appear as you speak, and an idea on the sheet turns yellow as soon as it comes up.
-4. **Get marked.** The examiner reads the whole answer. An idea you explained is marked in green, on the exact words that earned it. A mistake is marked in pink. Then the examiner asks about what is still missing. You get up to three answers of two minutes each.
-5. **Keep the receipt.** It shows everything you said with the marks on it, and the full answer for each idea you missed. You can play the exam back, try it again, or send its link to someone else.
+1. **Bring something to be tested on.** Paste your notes, name a topic, or grab one of three sample exams.
+2. **Read the list.** A card beside your answer lists the three to six ideas a full explanation would cover. You see their names, not the answers.
+3. **Answer out loud,** or by typing. Your words appear on the page as you speak, and an idea on the list turns yellow as soon as it comes up.
+4. **Get marked.** The examiner reads the whole answer. An idea you explained gets a green highlight and a red tick on the exact words that earned it. A mistake gets a pink highlight and a cross. Then the examiner asks about what is still missing. You get up to three answers of two minutes each.
+5. **Keep the receipt.** It shows everything you said with the marks on it, and the full answer for each idea you missed. You can play the exam back, go again, or send its link to someone else.
 
 Anyone with the link to an exam in progress can watch it live, word by word. There are no accounts.
 
 ## An exam from your own notes
 
-Paste between 200 and 8,000 characters of notes and the examiner writes the exam: a title, a first question and a marking sheet.
+Paste between 200 and 8,000 characters of notes and the examiner writes the exam: a title, a first question and the list of ideas to listen for.
 
-Every idea on that sheet has to point at a passage of your notes, and the code checks that the passage is really there. An idea with no passage is dropped, and if fewer than three are left, no exam is made. So an exam cannot test you on something your notes do not say, and the receipt shows you the passage for anything you missed.
+Every idea on that list has to point at a passage of your notes, and the code checks that the passage is really there. An idea with no passage is dropped, and if fewer than three are left, no exam is made. So an exam cannot test you on something your notes do not say, and the receipt shows you the passage for anything you missed.
 
-You can also name a topic with no notes. The receipt then says plainly that the marking sheet was not checked against any source.
+You can also name a topic with no notes. The receipt then says plainly that the list was not checked against any source.
 
 ## Why the receipt can be trusted
 
@@ -39,19 +39,23 @@ The example on the home page is held to the same standard. It is one real examin
 
 ## How it looks, and why
 
-The pages are built around one idea: a marked exam script. The page is white, there is one typeface, and three highlighter colours each mean one thing.
+Aloud looks like schoolwork handed back by a teacher. Your answer sits on lined paper in a typewriter face. Everything the examiner adds is in red pen: the ticks, the crosses, the notes under your answer and the score with a ring round it. The ideas to listen for are on an index card beside the page.
 
-| Colour | Meaning |
-| --- | --- |
-| Green | An idea you explained |
-| Yellow | An idea that came up but was not explained |
-| Pink | A mistake |
+Highlighter colour carries the verdict, and it never works alone, so nothing depends on telling colours apart.
 
-Each mark is drawn on your own words and carries the number of the idea it proves on the marking sheet, so you can see which words earned which mark. No other colour is used.
+| Highlighter | Comes with | Meaning |
+| --- | --- | --- |
+| Green | A red tick | An idea you explained |
+| Yellow | A handwritten note on the list | An idea that came up but was not explained yet |
+| Pink | A red cross and a wavy underline | A mistake |
 
-The typeface is [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), which was designed to be easy to read. It is used under the SIL Open Font License, and [the licence text](public/licenses/atkinson-hyperlegible-next-OFL.txt) ships with the site.
+Each mark is drawn on your own words and carries the number of the idea it proves, so you can see which words earned which tick.
 
-If your device is set to reduce motion, marks appear at once and a playback shows whole answers instead of typing them out.
+The wording follows the look. It talks the way a friendly teacher would, with a little cheek when you get full marks and none at all when you get something wrong or something breaks.
+
+Four typefaces are used, all under the SIL Open Font License: [Fraunces](https://github.com/undercasetype/Fraunces) for headlines, [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) for your words, [Caveat](https://github.com/googlefonts/caveat) for the examiner's handwriting and [Instrument Sans](https://github.com/Instrument/instrument-sans) for buttons and small print. Their licence texts ship with the site, in [public/licenses](public/licenses).
+
+If your device is set to reduce motion, pen strokes and marks appear at once and a playback shows whole answers instead of typing them out.
 
 ## How it is built
 
@@ -106,4 +110,4 @@ The first asks each examiner model the same scripted question and shows how each
 
 ## Licence
 
-Apache 2.0, the licence of the Convex starter this project began from. See [LICENSE.txt](LICENSE.txt). The typeface has its own licence, linked above.
+Apache 2.0, the licence of the Convex starter this project began from. See [LICENSE.txt](LICENSE.txt). The typefaces have their own licence, linked above.

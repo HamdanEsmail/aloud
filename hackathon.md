@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (on Groq, tried in that order; they mark answers and write exams from notes); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-18T17:34:21Z
+- **Last updated:** 2026-12-18T18:58:06Z
 
 ## Partner evidence
 
@@ -67,3 +67,14 @@ examiner's marks are drawn on the learner's own words, and a receipt can be
 played back (`src/components/Marked.tsx`, `src/lib/playback.ts`). Convex's rate
 limiter component caps the free AI allowance at 240 marked answers and 40
 written exams a day (`convex/usage.ts`). 94 tests pass. Nothing is uploaded yet.
+
+### 2026-12-18 - 2bd1de2
+The pages now look like an exam paper handed back by a teacher. Answers sit on
+lined paper in a typewriter face, the examiner's ticks, crosses and notes are in
+red pen, and the ideas to explain are on an index card beside the page
+(`src/index.css`, `src/components/Paper.tsx`, `src/components/Pen.tsx`,
+`src/components/Marked.tsx`). Every line a learner reads was rewritten in a
+friendlier voice, error messages included (`src/pages/Home.tsx`,
+`convex/exams.ts`, `convex/sessions.ts`). Reloading in the middle of an answer no
+longer leaves old words on a watcher's screen (`src/components/AnswerPanel.tsx`).
+94 tests pass. Nothing is uploaded yet.
