@@ -32,7 +32,7 @@ These rules are ordinary code with tests ([convex/lib](convex/lib), [tests](test
 
 Built for [Build Break](https://buildbreak.sh), week 1. [hackathon.md](hackathon.md) is the build log and [plans](plans) holds the plan.
 
-As of 18 December 2026: a whole exam works end to end with typed answers, live captions reach a second screen, and the receipt is produced. The examiner and the voice input are written but have not yet been run against the real services.
+As of 18 December 2026: a whole exam works end to end against the real services, typed or spoken. Live captions and verdicts reach a second screen, and the receipt is produced. Speech has been tested with a recording played in place of a microphone; it is not on a public address yet.
 
 ## Run it yourself
 
@@ -54,6 +54,16 @@ node --env-file=.env.local scripts/smoke.mjs
 ```
 
 The first runs the rules and a whole exam against a fake AI reply. The second type-checks and lints. The third runs an exam against your real backend, with no browser or microphone.
+
+Two more checks talk to the real services, once the keys are set:
+
+```
+npx convex run probe:examiner
+powershell -File scripts/make-test-voice.ps1
+node --env-file=.env.local scripts/speech-probe.mjs --judge
+```
+
+The first asks each examiner model the same scripted question and shows how each one did. The other two make a spoken test recording with the Windows voice, stream it to the transcriber the way a browser would, and hand the words to the examiner.
 
 ## Licence
 

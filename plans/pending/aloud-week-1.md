@@ -63,7 +63,7 @@ Nothing new. Submit before 11:59 AM.
 | Which app | Aloud | Chosen by the builder from several options on 18 December |
 | Languages | English now, Arabic in a later week | The builder's choice |
 | Budget | Free tiers only | The builder's choice |
-| AI examiner | Open models on Groq's free tier, four tried in order | Free limits are tight, so one model failing must not end a session |
+| AI examiner | Open models on Groq's free tier, three tried in order: `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b` | Free limits are tight, so one model failing must not end a session. The order follows the live test on 18 December: the first two got a scripted answer exactly right, the third missed one verdict. A fourth model was dropped because Groq no longer offers it |
 | Speech | AssemblyAI streaming, connected straight from the browser with a one-minute token | The API key never reaches the browser and audio never touches our backend |
 | What is stored | Words only, never audio | Privacy, and no storage cost |
 | Accounts | None. A random key kept in the browser proves who started a session | A judge can try the app in seconds. The cost: clearing browser data gives up the session |
@@ -101,11 +101,11 @@ The first commits were saved under a placeholder identity, because the builder's
 | Step | Status |
 | --- | --- |
 | 1.1 Project, backend, rules | Done 18 December. 56 tests pass |
-| 1.2 Examiner answers | Test ready (`npx convex run probe:examiner`). Waiting for `GROQ_API_KEY` |
-| 1.3 Speech to text | Test ready (`scripts/speech-probe.mjs`, with a recording from `scripts/make-test-voice.ps1`). The audio converter passed a tone test at 44.1 and 48 kHz. Waiting for `ASSEMBLYAI_API_KEY` |
+| 1.2 Examiner answers | Passed 18 December. `npx convex run probe:examiner`: all three models answered in the strict format on the first try, in 1.1 to 1.8 seconds each. The first two gave exactly the expected verdicts |
+| 1.3 Speech to text | Passed 18 December. `scripts/speech-probe.mjs`: 62 of 62 words of the test recording came back, the first words after 1.7 seconds. A two-minute answer (`--repeat=5`) came back whole, 310 of 310 words, so an answer can outlast the one-minute token |
 | 1.4 Site online | Set up 18 December with Convex's static-hosting component. The upload to a public address waits for the builder's go-ahead |
-| 2.1 Typed exam | Done 18 December, a day early. Ends at "examiner not connected" until 1.2 |
-| 2.2 Spoken answer | Written, not yet run |
-| 2.3 Watch view | Done 18 December for words and hints. Verdicts need 1.2 |
-| 2.4 Tune the examiner | Not started |
+| 2.1 Typed exam | Done 18 December, a day early. With the real examiner: a three-answer exam reached 5 of 5 with exact quotes, and a planted mistake was caught and quoted |
+| 2.2 Spoken answer | Works in the browser with the test recording played in place of a microphone: live words, 4 of 5 ideas proven, receipt. Still to do: the builder tries it with a real microphone |
+| 2.3 Watch view | Done 18 December, including verdicts and the follow-up question |
+| 2.4 Tune the examiner | Started: one scripted answer per topic behaves as expected. Still to do: partial, wrong and trick answers |
 | 3.1 to 3.7 | Not started |

@@ -11,14 +11,14 @@
 - **Partner stack:** convex, assemblyai
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, realtime queries, registered component
 - **Auth:** none
-- **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b, llama-3.3-70b-versatile (the examiner, on Groq, tried in that order); assemblyai-stt-3-7-realtime-agent (speech-to-text)
+- **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (the examiner, on Groq, tried in that order); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-18T15:13:31Z
+- **Last updated:** 2026-12-18T16:19:57Z
 
 ## Partner evidence
 
 - **Convex:** schema, queries, mutations, actions, scheduled examiner runs, live subscriptions and the static-hosting component (`convex/schema.ts`, `convex/sessions.ts`, `convex/live.ts`, `convex/judge.ts`, `convex/convex.config.ts`, `src/pages/SessionPage.tsx`)
-- **AssemblyAI:** streaming speech-to-text. A Convex action makes a one-minute token and the browser streams microphone audio to the realtime API (`convex/voice.ts`, `src/lib/voice.ts`, `public/pcm-worklet.js`). Written, not yet run against the live service.
+- **AssemblyAI:** streaming speech-to-text. A Convex action makes a one-minute token and the browser streams microphone audio to the realtime API (`convex/voice.ts`, `src/lib/voice.ts`, `public/pcm-worklet.js`). Run against the live service with a test recording (`scripts/speech-probe.mjs`).
 
 ## Log
 
@@ -35,3 +35,15 @@ The static-hosting component is registered so Convex can serve the site
 (`convex/convex.config.ts`); nothing has been uploaded yet. Convex features:
 schema, indexes, queries, mutations, actions, scheduled functions, realtime
 queries, registered component.
+
+### 2026-12-18 - 6d3e222
+First runs against the live services, on the dev deployment. A spoken answer
+works end to end, tested with a recording played in place of a microphone: the
+audio streams to AssemblyAI, the words appear as they are said, and the examiner
+on Groq returns verdicts whose quotes are found word for word in the transcript
+(`src/lib/voice.ts`, `convex/voice.ts`, `convex/judge.ts`). A two-minute
+recording came back complete (`scripts/speech-probe.mjs`), and a mistake planted
+in a typed answer was caught and quoted on the receipt. Correction: the examiner
+tries three models, not four, because one no longer exists on Groq
+(`convex/lib/llm.ts`). A page error now shows a reload screen instead of a blank
+page (`src/components/ErrorBoundary.tsx`).
