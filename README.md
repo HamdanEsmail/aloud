@@ -72,7 +72,7 @@ Where each mark goes, and what is on screen at each moment of a playback, is pla
 
 Built for [Build Break](https://buildbreak.sh), week 1. [hackathon.md](hackathon.md) is the build log and [plans](plans) holds the plan.
 
-As of 18 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample or from pasted notes. A second screen sees the words and the marks live, and the receipt can be played back. Speech has been tested with a recording played in place of a microphone. The app runs on a development backend and is not on a public address yet.
+As of 18 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample or from pasted notes. A second screen sees the words and the marks live, and the receipt can be played back. Speech has been tested with a recording played in place of a microphone. A test copy of the site is online, served by Convex from the development backend, and an exam has been started, answered by typing and marked from it. The public launch comes with the submission.
 
 ## Run it yourself
 
