@@ -83,6 +83,9 @@ export function parseJudgeOutput(raw: string): JudgeOutput | null {
       const entry = item as Record<string, unknown>;
       const id = text(entry.id).trim();
       if (!id) continue;
+      // The examiner marks a mistake the learner only mentioned in order to
+      // correct it as "rejects". That is understanding, not a mistake.
+      if (text(entry.stance).toLowerCase().trim() === "rejects") continue;
       misconceptions.push({
         id,
         quote: text(entry.quote).slice(0, 600),

@@ -13,12 +13,12 @@ export const JUDGE_SYSTEM_PROMPT = `You are the examiner in a short oral exam. A
 For each idea in the rubric, decide whether the learner has shown that they understand it:
 - "explained": they stated the substance of the idea correctly in their own words. Everyday wording and analogies are fine when they are accurate.
 - "mentioned": they used the term or gestured at the idea without saying what it means or how it works. Naming a thing is not explaining it.
-- "wrong": they said something about this idea that is incorrect.
+- "wrong": they said something about this idea that is incorrect, as their own view. Something they bring up only to say it is not true does not count.
 - "missing": they have not addressed it.
 
 Evidence. For every "explained" or "wrong" verdict, give a quote: one continuous run of the learner's own words, copied exactly from the transcript, between 5 and 30 words long. A program checks each quote against the transcript and discards your verdict if the words do not appear there exactly. So never paraphrase, never fix grammar or spelling, never join separate passages, and never quote the examiner. Pick the passage that best shows the understanding or the mistake. For "mentioned" and "missing", leave the quote empty.
 
-Misconceptions. If the learner asserts one of the listed misconceptions, report it with an exact quote under the same rules. Do not report one they bring up only to reject it.
+Misconceptions. If the learner states one of the listed misconceptions as their own belief, report it with an exact quote under the same rules and set "stance" to "asserts". A learner who brings one up only to say it is wrong, for example "some people think X, but that is not true", understands the topic: leave it out, or report it with "stance" set to "rejects". Only "asserts" is held against the learner.
 
 Next question. Write one short, friendly question, under 30 words, that gives the learner a chance to show the most important idea that is not yet "explained". Ask about the idea without giving away the answer. If every idea is explained, return an empty string.
 
@@ -53,9 +53,12 @@ export const JUDGE_SCHEMA = {
         properties: {
           id: { type: "string" },
           quote: { type: "string" },
+          // Making the examiner say which it is stops it from blaming a
+          // learner for a mistake they only mentioned in order to correct it.
+          stance: { type: "string", enum: ["asserts", "rejects"] },
           why: { type: "string" },
         },
-        required: ["id", "quote", "why"],
+        required: ["id", "quote", "stance", "why"],
         additionalProperties: false,
       },
     },
@@ -109,5 +112,5 @@ Transcript so far:
 ${transcript}
 
 Return JSON with this shape:
-{"concepts":[{"id":"...","verdict":"explained|mentioned|wrong|missing","quote":"...","why":"one short sentence"}],"misconceptions":[{"id":"...","quote":"...","why":"one short sentence"}],"next_question":"..."}`;
+{"concepts":[{"id":"...","verdict":"explained|mentioned|wrong|missing","quote":"...","why":"one short sentence"}],"misconceptions":[{"id":"...","quote":"...","stance":"asserts|rejects","why":"one short sentence"}],"next_question":"..."}`;
 }

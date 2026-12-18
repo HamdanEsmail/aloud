@@ -151,6 +151,23 @@ describe("parseJudgeOutput", () => {
     expect(parsed?.concepts.map((entry) => entry.id)).toEqual(["b"]);
   });
 
+  test("keeps a mistake the learner asserts and drops one they reject", () => {
+    const parsed = parseJudgeOutput(
+      JSON.stringify({
+        concepts: [{ id: "a", verdict: "missing", quote: "", why: "" }],
+        misconceptions: [
+          { id: "asserted", quote: "it kills the germ directly", stance: "asserts", why: "w" },
+          { id: "rejected", quote: "people think it is a cure but that is wrong", stance: "REJECTS", why: "w" },
+          { id: "unlabelled", quote: "it gives you the illness", why: "w" },
+        ],
+        next_question: "",
+      }),
+    );
+    // An entry with no stance comes from a model that ignored the field, so it
+    // is kept: the quote check still applies to it.
+    expect(parsed?.misconceptions.map((entry) => entry.id)).toEqual(["asserted", "unlabelled"]);
+  });
+
   test("returns null for anything unusable", () => {
     expect(parseJudgeOutput("I cannot help with that.")).toBeNull();
     expect(parseJudgeOutput('{"concepts": "none"}')).toBeNull();
