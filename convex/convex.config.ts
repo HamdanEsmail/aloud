@@ -1,3 +1,4 @@
+import staticHosting from "@convex-dev/static-hosting/convex.config";
 import { defineApp } from "convex/server";
 import { v } from "convex/values";
 
@@ -9,6 +10,9 @@ import { v } from "convex/values";
  * added: the feature that needs it explains what is missing instead.
  */
 const app = defineApp({
+  // Aloud has no web endpoints of its own. If it gets any, they will live
+  // under /api, so that the site itself can sit at the root address.
+  httpPrefix: "/api",
   env: {
     /** Speech to text (AssemblyAI). */
     ASSEMBLYAI_API_KEY: v.optional(v.string()),
@@ -18,5 +22,11 @@ const app = defineApp({
     JUDGE_MODELS: v.optional(v.string()),
   },
 });
+
+// A component is a ready-made piece of backend that plugs into the app. This
+// one lets Convex serve the built site at https://<deployment>.convex.site,
+// so the pages and the backend live in one place. Nothing is served until
+// the site is uploaded with `npm run host:dev` or `npm run deploy`.
+app.use(staticHosting, { httpPrefix: "/" });
 
 export default app;
