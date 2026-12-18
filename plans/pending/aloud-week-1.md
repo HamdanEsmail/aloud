@@ -101,8 +101,8 @@ The first commits were saved under a placeholder identity, because the builder's
 | Step | Status |
 | --- | --- |
 | 1.1 Project, backend, rules | Done 18 December. 56 tests pass |
-| 1.2 Examiner answers | Waiting for `GROQ_API_KEY` |
-| 1.3 Speech to text | Waiting for `ASSEMBLYAI_API_KEY` |
+| 1.2 Examiner answers | Test ready (`npx convex run probe:examiner`). Waiting for `GROQ_API_KEY` |
+| 1.3 Speech to text | Test ready (`scripts/speech-probe.mjs`, with a recording from `scripts/make-test-voice.ps1`). The audio converter passed a tone test at 44.1 and 48 kHz. Waiting for `ASSEMBLYAI_API_KEY` |
 | 1.4 Site online | Set up 18 December with Convex's static-hosting component. The upload to a public address waits for the builder's go-ahead |
 | 2.1 Typed exam | Done 18 December, a day early. Ends at "examiner not connected" until 1.2 |
 | 2.2 Spoken answer | Written, not yet run |

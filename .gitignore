@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Test recordings and other scratch files
+tmp/
+
 # Settings that only make sense on one person's computer
 .claude/launch.json
 .claude/settings.local.json
