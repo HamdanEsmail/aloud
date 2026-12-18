@@ -29,7 +29,7 @@ export const evaluate = internalAction({
       if (!context) return null;
 
       const apiKey = env.GROQ_API_KEY;
-      if (!apiKey) return await fail("The AI examiner is not connected yet.");
+      if (!apiKey) return await fail("The AI examiner isn't connected yet.");
 
       const result = await runJudge({
         apiKey,
@@ -48,7 +48,7 @@ export const evaluate = internalAction({
       return null;
     } catch (error) {
       console.error("examiner run failed", error);
-      return await fail("The AI examiner hit a problem. Try again.");
+      return await fail("The AI examiner hit a problem.");
     }
   },
 });

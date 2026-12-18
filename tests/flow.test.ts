@@ -133,10 +133,10 @@ describe("live captions", () => {
     const sessionId = await start(t);
     await expect(
       t.mutation(api.live.push, { sessionId, ownerKey: STRANGER, text: "hello there", speaking: true }),
-    ).rejects.toThrowError("Only the person who started this session");
+    ).rejects.toThrowError("Only the person who started this exam");
     await expect(
       t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: STRANGER, text: ANSWER, via: "typed" }),
-    ).rejects.toThrowError("Only the person who started this session");
+    ).rejects.toThrowError("Only the person who started this exam");
   });
 });
 
@@ -176,7 +176,7 @@ describe("judging an answer", () => {
     const sessionId = await start(t);
     await expect(
       t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: "um, vaccines?", via: "typed" }),
-    ).rejects.toThrowError("That was very short");
+    ).rejects.toThrowError("That was a bit short");
   });
 
   test("when one model is busy the next one is asked", async () => {
@@ -221,7 +221,7 @@ describe("judging an answer", () => {
     await letExaminerRun(t);
     const session = await t.query(api.sessions.get, { sessionId });
     expect(session?.status).toBe("stalled");
-    expect(session?.judgeError).toContain("not connected");
+    expect(session?.judgeError).toContain("isn't connected");
   });
 
   test("an unreadable reply does not hang the session", async () => {
@@ -262,7 +262,7 @@ describe("finishing", () => {
     expect(session?.concepts.every((idea) => typeof idea.detail === "string")).toBe(true);
     await expect(
       t.mutation(api.sessions.submitAnswer, { sessionId, ownerKey: OWNER, text: ANSWER, via: "typed" }),
-    ).rejects.toThrowError("not waiting for an answer");
+    ).rejects.toThrowError("isn't waiting for an answer");
   });
 
   test("the exam ends at once when every idea is proven", async () => {

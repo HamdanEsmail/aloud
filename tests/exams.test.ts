@@ -127,14 +127,14 @@ describe("making an exam from notes", () => {
     examiner(invented);
     const t = backend();
     await expect(t.action(api.exams.build, { notes: NOTES })).rejects.toThrowError(
-      "could be found in your notes",
+      "were actually in your notes",
     );
   });
 
   test("notes that are too short or too long are refused before any AI is asked", async () => {
     const asked = examiner(SHEET);
     const t = backend();
-    await expect(t.action(api.exams.build, { notes: "Plants make food." })).rejects.toThrowError("too short");
+    await expect(t.action(api.exams.build, { notes: "Plants make food." })).rejects.toThrowError("a bit short");
     await expect(t.action(api.exams.build, { notes: "word ".repeat(2000) })).rejects.toThrowError("too long");
     await expect(t.action(api.exams.build, {})).rejects.toThrowError("Paste some notes or name a topic");
     expect(asked).not.toHaveBeenCalled();
@@ -143,7 +143,7 @@ describe("making an exam from notes", () => {
   test("without a key it explains itself", async () => {
     vi.stubEnv("GROQ_API_KEY", "");
     const t = backend();
-    await expect(t.action(api.exams.build, { notes: NOTES })).rejects.toThrowError("not connected");
+    await expect(t.action(api.exams.build, { notes: NOTES })).rejects.toThrowError("isn't connected");
   });
 });
 
@@ -163,7 +163,7 @@ describe("finding exams", () => {
     expect(await t.query(api.exams.get, { key: "no-such-exam" })).toBeNull();
     await expect(
       t.mutation(api.sessions.create, { exam: "no-such-exam", ownerKey: OWNER }),
-    ).rejects.toThrowError("does not exist");
+    ).rejects.toThrowError("Can't find that exam");
   });
 });
 

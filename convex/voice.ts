@@ -22,11 +22,11 @@ export const mintToken = action({
   args: { sessionId: v.id("sessions"), ownerKey: v.string() },
   handler: async (ctx, args): Promise<{ url: string; sampleRate: number }> => {
     const allowed: boolean = await ctx.runQuery(internal.sessions.canSpeak, args);
-    if (!allowed) throw new ConvexError("This session is not waiting for an answer.");
+    if (!allowed) throw new ConvexError("This exam isn't waiting for an answer right now.");
 
     const apiKey = env.ASSEMBLYAI_API_KEY;
     if (!apiKey) {
-      throw new ConvexError("Voice is not connected yet. You can type your answer instead.");
+      throw new ConvexError("Voice isn't connected yet. You can type your answer instead.");
     }
 
     const response = await fetch(TOKEN_URL, {
@@ -51,12 +51,12 @@ export const mintToken = action({
       throw new ConvexError(
         response.status === 429
           ? "Voice is busy right now. Try again in a minute, or type your answer."
-          : "Voice could not start. You can type your answer instead.",
+          : "Voice wouldn't start. You can type your answer instead.",
       );
     }
     const data = (await response.json()) as { token?: unknown };
     if (typeof data.token !== "string" || data.token.length === 0) {
-      throw new ConvexError("Voice could not start. You can type your answer instead.");
+      throw new ConvexError("Voice wouldn't start. You can type your answer instead.");
     }
 
     const params = new URLSearchParams({

@@ -242,10 +242,10 @@ export async function runJudge(options: {
 /** A sentence a learner can act on. Details stay in the logs. */
 export function explainFailure(attempts: Attempt[]): string {
   if (attempts.some((attempt) => attempt.result === "rejected-key")) {
-    return "The AI examiner's key was not accepted.";
+    return "The AI examiner's key wasn't accepted.";
   }
   if (attempts.length > 0 && attempts.every((attempt) => attempt.result === "rate-limited")) {
     return "The AI examiner is busy right now. Try again in a minute.";
   }
-  return "The AI examiner could not be reached. Try again in a moment.";
+  return "Couldn't reach the AI examiner. Try again in a moment.";
 }

@@ -171,7 +171,7 @@ export const create = mutation({
   args: { exam: v.string(), ownerKey: v.string() },
   handler: async (ctx, args): Promise<Id<"sessions">> => {
     const exam = await examFor(ctx, args.exam);
-    if (!exam) throw new ConvexError("That exam does not exist.");
+    if (!exam) throw new ConvexError("Can't find that exam. Check the link?");
     if (!OWNER_KEY.test(args.ownerKey)) throw new ConvexError("This browser sent a bad key.");
     const { rubric } = exam;
 
@@ -199,7 +199,7 @@ async function startJudging(ctx: MutationCtx, session: Doc<"sessions">): Promise
   const budget = await allowance.limit(ctx, "judgement");
   if (!budget.ok) {
     throw new ConvexError(
-      `The examiner has marked every answer today's free AI allowance covers. Try again ${comeBack(budget.retryAfter)}.`,
+      `That's every answer today's free AI allowance covers. Try again ${comeBack(budget.retryAfter)}.`,
     );
   }
 
@@ -232,11 +232,11 @@ export const submitAnswer = mutation({
   handler: async (ctx, args): Promise<null> => {
     const session = await ownedSession(ctx, args.sessionId, args.ownerKey);
     if (session.status !== "answering") {
-      throw new ConvexError("The examiner is not waiting for an answer right now.");
+      throw new ConvexError("The examiner isn't waiting for an answer right now.");
     }
     const text = args.text.trim();
     if (words(text).length < MIN_ANSWER_WORDS) {
-      throw new ConvexError("That was very short. Say a little more so there is something to check.");
+      throw new ConvexError("That was a bit short. Give it a sentence or two.");
     }
     if (text.length > MAX_ANSWER_CHARS) {
       throw new ConvexError("That answer is too long. Keep it under about three minutes.");

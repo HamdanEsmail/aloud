@@ -59,7 +59,7 @@ export const build = action({
     if (notes) {
       if (notes.length < MIN_NOTES_CHARS) {
         throw new ConvexError(
-          `Those notes are too short to examine. Paste a few paragraphs, at least ${MIN_NOTES_CHARS} characters.`,
+          `Those notes are a bit short to test you on. Paste a few paragraphs, at least ${MIN_NOTES_CHARS} characters.`,
         );
       }
       if (notes.length > MAX_NOTES_CHARS) {
@@ -75,13 +75,13 @@ export const build = action({
 
     const apiKey = env.GROQ_API_KEY;
     if (!apiKey) {
-      throw new ConvexError("The AI examiner is not connected yet, so it cannot write an exam.");
+      throw new ConvexError("The AI examiner isn't connected yet, so it can't write an exam.");
     }
 
     const budget = await allowance.limit(ctx, "build");
     if (!budget.ok) {
       throw new ConvexError(
-        `The examiner has written every exam today's free AI allowance covers. Try again ${comeBack(budget.retryAfter)}, or sit a sample exam.`,
+        `That's every exam today's free AI allowance covers. Try again ${comeBack(budget.retryAfter)}, or have a go at a sample.`,
       );
     }
 
@@ -103,13 +103,13 @@ export const build = action({
       console.log("exam builder gave up:", finished.reason);
       if (finished.reason === "not-in-the-notes") {
         throw new ConvexError(
-          "The examiner drafted an exam, but too few of its ideas could be found in your notes, so the draft was thrown away. Try again, or paste a longer passage.",
+          "The examiner drafted an exam, but too few of its ideas were actually in your notes, so the draft was thrown out. Try again, or paste a longer passage.",
         );
       }
       throw new ConvexError(
         notes
-          ? "The examiner could not find three ideas to examine in those notes. Paste a passage that explains how or why something works."
-          : "The examiner could not write an exam for that. Name the topic more exactly, for example “how HTTPS keeps a connection private”.",
+          ? "The examiner couldn't find three ideas to test in those notes. Paste a passage that explains how or why something works."
+          : "The examiner couldn't write an exam for that. Name the topic more exactly, like “how HTTPS keeps a connection private”.",
       );
     }
 

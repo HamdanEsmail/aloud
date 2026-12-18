@@ -21,7 +21,7 @@ export async function ownedSession(
 ): Promise<Doc<"sessions">> {
   const session = await ctx.db.get("sessions", sessionId);
   if (!session || session.ownerKey !== ownerKey) {
-    throw new ConvexError("Only the person who started this session can do that.");
+    throw new ConvexError("Only the person who started this exam can do that.");
   }
   return session;
 }

@@ -49,8 +49,8 @@ function describeClose(code: number): string {
   if (code === 1008) {
     return "Voice is busy right now. Try again in a minute, or type your answer.";
   }
-  if (code === 3008) return "That answer reached the time limit.";
-  return "The connection to the transcriber was lost.";
+  if (code === 3008) return "That answer hit the time limit.";
+  return "The voice connection dropped. Have another go, or type it.";
 }
 
 export class VoiceSession {
