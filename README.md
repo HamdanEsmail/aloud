@@ -70,22 +70,7 @@ If your device is set to reduce motion, pen strokes and marks appear at once and
 
 ## How it is built
 
-```mermaid
-flowchart LR
-    you["Your browser"]
-    watcher["Anyone with the link"]
-    convex["Convex: database, functions, live sync"]
-    aai["AssemblyAI: speech to text"]
-    groq["Groq: the examiner models"]
-
-    you -- "microphone audio" --> aai
-    aai -- "your words, as you say them" --> you
-    you -- "words and answers" --> convex
-    convex -- "live updates" --> you
-    convex -- "live updates" --> watcher
-    convex -- "marking sheet and answers" --> groq
-    groq -- "verdicts, each with a quote" --> convex
-```
+![How the parts talk to each other. Your browser sends microphone audio to AssemblyAI and gets your words back. It sends words and answers to Convex and gets live updates back. Convex sends the marking sheet and your answers to the examiner models on Groq and gets verdicts back, each with a quote. Convex also sends live updates to anyone watching with the link.](docs/how-it-fits.svg)
 
 | Part | What it does here |
 | --- | --- |

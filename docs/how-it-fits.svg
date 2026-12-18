@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 385" width="1200" height="385" role="img" aria-labelledby="fits-title fits-desc" font-family="'Courier Prime', 'Courier New', Courier, monospace">
+  <title id="fits-title">How the parts of Aloud talk to each other</title>
+  <desc id="fits-desc">Your browser sends microphone audio to AssemblyAI and gets your words back. It sends words and answers to Convex and gets live updates back. Convex sends the marking sheet and your answers to the examiner models on Groq and gets verdicts back, each with a quote. Convex also sends live updates to anyone watching with the link.</desc>
+
+  <defs>
+    <!-- The tip of a red pen stroke. -->
+    <marker id="pen-tip" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2.5 1.5 L10 6 L2.5 10.5" fill="none" stroke="#c8202a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- The desk. -->
+  <rect width="1200" height="385" fill="#f1eadb"/>
+
+  <!-- Five slips of paper, each with a soft shadow under it. -->
+  <g fill="#d8cdb4">
+    <rect x="35" y="36" width="270" height="90" rx="3"/>
+    <rect x="470" y="36" width="270" height="90" rx="3"/>
+    <rect x="35" y="231" width="270" height="110" rx="3"/>
+    <rect x="470" y="231" width="270" height="110" rx="3"/>
+    <rect x="905" y="231" width="270" height="110" rx="3"/>
+  </g>
+  <g fill="#fffdf5" stroke="#1b1915" stroke-width="1.5">
+    <rect x="30" y="30" width="270" height="90" rx="3"/>
+    <rect x="465" y="30" width="270" height="90" rx="3"/>
+    <rect x="30" y="225" width="270" height="110" rx="3"/>
+    <rect x="465" y="225" width="270" height="110" rx="3"/>
+    <rect x="900" y="225" width="270" height="110" rx="3"/>
+  </g>
+
+  <!-- A swipe of yellow highlighter behind the name in the middle. -->
+  <rect x="548" y="247" width="104" height="30" rx="4" fill="#ffe873" transform="rotate(-1.5 600 262)"/>
+
+  <!-- What each slip says. -->
+  <g text-anchor="middle" fill="#1b1915">
+    <g font-size="24" font-weight="700">
+      <text x="165" y="72">AssemblyAI</text>
+      <text x="600" y="72">A watcher</text>
+      <text x="165" y="276">Your browser</text>
+      <text x="600" y="270">Convex</text>
+      <text x="1035" y="276">Groq</text>
+    </g>
+    <g font-size="18" fill="#4a463e">
+      <text x="165" y="100">speech to text</text>
+      <text x="600" y="100">anyone with the link</text>
+      <text x="165" y="304">you, answering</text>
+      <text x="600" y="298">database, functions,</text>
+      <text x="600" y="320">live sync</text>
+      <text x="1035" y="304">the examiner models</text>
+    </g>
+  </g>
+
+  <!-- Red pen: who sends what to whom. -->
+  <g fill="none" stroke="#c8202a" stroke-width="3" stroke-linecap="round" marker-end="url(#pen-tip)">
+    <path d="M120 219 L120 129"/>
+    <path d="M210 126 L210 216"/>
+    <path d="M600 219 L600 129"/>
+    <path d="M306 262 L456 262"/>
+    <path d="M459 300 L309 300"/>
+    <path d="M741 262 L891 262"/>
+    <path d="M894 300 L744 300"/>
+  </g>
+  <g font-size="17" font-weight="700" fill="#c8202a">
+    <text x="106" y="180" text-anchor="end">audio</text>
+    <text x="224" y="180">your words</text>
+    <text x="614" y="180">live updates</text>
+    <g text-anchor="middle">
+      <text x="382" y="246">words, answers</text>
+      <text x="382" y="326">live updates</text>
+      <text x="817" y="225">marking sheet</text>
+      <text x="817" y="246">and answers</text>
+      <text x="817" y="326">verdicts, each</text>
+      <text x="817" y="347">with a quote</text>
+    </g>
+  </g>
+</svg>
