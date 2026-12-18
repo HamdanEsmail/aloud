@@ -9,6 +9,14 @@
 //
 // With --judge it then hands those words in as a spoken answer, so the whole
 // loop runs once: speech, text, the examiner's verdicts.
+//
+// With --burst=1.5 the first second and a half is sent all at once. A browser
+// does the same: it is already recording while the connection is still
+// opening, and sends what it has saved up the moment the connection is ready.
+//
+// With --repeat=5 the recording is played five times in a row. That makes an
+// answer of about two minutes, which checks that a long answer is not cut off
+// when the one-minute token runs out part of the way through.
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import { ConvexError } from "convex/values";
@@ -24,6 +32,11 @@ if (!backend) {
 const args = process.argv.slice(2);
 const judge = args.includes("--judge");
 const file = args.find((arg) => !arg.startsWith("--")) ?? "tmp/test-voice.wav";
+const burstSeconds = Number(args.find((arg) => arg.startsWith("--burst="))?.split("=")[1] ?? 0);
+const repeat = Math.max(
+  1,
+  Math.round(Number(args.find((arg) => arg.startsWith("--repeat="))?.split("=")[1] ?? 1)),
+);
 
 const FRAME_MS = 100;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -70,8 +83,12 @@ try {
   process.exit(1);
 }
 const expected = await readFile(file.replace(/\.wav$/i, ".txt"), "utf8").catch(() => "");
+if (repeat > 1) sound = Buffer.concat(Array.from({ length: repeat }, () => sound));
 const seconds = sound.length / 32000;
-console.log(`recording: ${file}, ${seconds.toFixed(1)} seconds`);
+console.log(
+  `recording: ${file}, ${seconds.toFixed(1)} seconds` +
+    (repeat > 1 ? ` (played ${repeat} times in a row)` : ""),
+);
 
 const api = anyApi;
 const client = new ConvexHttpClient(backend);
@@ -118,7 +135,8 @@ const finished = new Promise((resolve) => {
       });
       if (message.end_of_turn) {
         const kind = message.turn_is_formatted ? "final" : "end";
-        console.log(`  turn ${message.turn_order} (${kind}): ${message.transcript}`);
+        const at = Math.round((Date.now() - startedAt) / 1000);
+        console.log(`  turn ${message.turn_order} (${kind}, at ${at}s): ${message.transcript}`);
       }
     } else if (message.type === "Termination") {
       console.log(
@@ -150,12 +168,19 @@ await new Promise((resolve, reject) => {
 
 // Send the sound a tenth of a second at a time, at the speed it was spoken.
 const frameBytes = (16000 * 2 * FRAME_MS) / 1000;
-const sendingSince = Date.now();
+const burstFrames = Math.round((burstSeconds * 1000) / FRAME_MS);
+if (burstFrames > 0) console.log(`sending the first ${burstSeconds}s at once, as a browser would`);
+let pacedFrames = 0;
+let pacedSince = Date.now();
 for (let at = 0, frame = 0; at < sound.length; at += frameBytes, frame += 1) {
   if (socket.readyState !== WebSocket.OPEN) break;
   socket.send(sound.slice(at, at + frameBytes));
-  const due = sendingSince + (frame + 1) * FRAME_MS;
-  await sleep(Math.max(0, due - Date.now()));
+  if (frame < burstFrames) {
+    pacedSince = Date.now();
+    continue;
+  }
+  pacedFrames += 1;
+  await sleep(Math.max(0, pacedSince + pacedFrames * FRAME_MS - Date.now()));
 }
 
 closing = true;
@@ -177,6 +202,13 @@ if (expected) {
   const share = said.length === 0 ? 0 : found / said.length;
   console.log(`words recognised: ${found} of ${said.length} (${Math.round(share * 100)}%)`);
   ok = ok && share >= 0.8;
+  if (repeat > 1) {
+    // Every play has to come back, not only the first one.
+    const total = plainWords(text).length;
+    const wanted = said.length * repeat;
+    console.log(`words across all ${repeat} plays: ${total} of ${wanted}`);
+    ok = ok && total >= 0.8 * wanted;
+  }
 }
 console.log(ok ? "RESULT: speech-to-text works" : "RESULT: speech-to-text did NOT work");
 if (!ok) process.exit(4);
