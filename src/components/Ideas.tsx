@@ -1,3 +1,4 @@
+import { asSentence } from "../lib/text";
 import type { Idea } from "../lib/types";
 
 /**
@@ -101,7 +102,7 @@ export function Ideas({
                     </blockquote>
                   )}
                   {idea.note && shown !== "checking" && shown !== "hearing" && (
-                    <p className="mt-1.5 text-sm leading-snug text-soft">{idea.note}</p>
+                    <p className="mt-1.5 text-sm leading-snug text-soft">{asSentence(idea.note)}</p>
                   )}
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { asSentence } from "../lib/text";
 import type { Session } from "../lib/types";
 import { Link } from "./Link";
 
@@ -96,7 +97,7 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
                     </blockquote>
                   )}
                   {idea.status === "wrong" && idea.note && (
-                    <p className="mt-1 text-sm text-wrong">{idea.note}</p>
+                    <p className="mt-1 text-sm text-wrong">{asSentence(idea.note)}</p>
                   )}
                   {idea.detail && (
                     <p className="mt-1.5 text-sm leading-relaxed text-soft">
@@ -123,7 +124,7 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
                   <blockquote className="mt-1.5 border-l-2 border-wrong pl-3 font-serif text-lg leading-snug italic">
                     &ldquo;{flag.quote}&rdquo;
                   </blockquote>
-                  {flag.note && <p className="mt-1 text-sm text-soft">{flag.note}</p>}
+                  {flag.note && <p className="mt-1 text-sm text-soft">{asSentence(flag.note)}</p>}
                 </li>
               ))}
             </ul>

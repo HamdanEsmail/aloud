@@ -54,7 +54,10 @@ export function AnswerPanel({
 
   const canRecord = VoiceSession.supported();
   const voiceReady = canRecord && health?.speech === true;
-  const mode = voiceReady && !typing ? "voice" : "typed";
+  // Until the backend has said whether voice is connected, assume it is. That
+  // way the panel does not open as a text box and then jump to a microphone.
+  const voicePossible = canRecord && health?.speech !== false;
+  const mode = voicePossible && !typing ? "voice" : "typed";
   const sessionId = session.id;
 
   // Live captions: remember the newest text, and send it when it has changed.
@@ -197,7 +200,7 @@ export function AnswerPanel({
             <MicButton
               phase={phase}
               level={level}
-              disabled={sending || phase === "starting" || phase === "finishing"}
+              disabled={!voiceReady || sending || phase === "starting" || phase === "finishing"}
               onClick={() => void (phase === "recording" ? finishSpeaking() : startSpeaking())}
             />
             <div className="min-w-0">
@@ -266,7 +269,7 @@ export function AnswerPanel({
       )}
 
       <div className="mt-4 border-t border-line pt-3 text-sm text-soft">
-        {voiceReady ? (
+        {voicePossible ? (
           <button
             type="button"
             disabled={busy}
@@ -279,7 +282,7 @@ export function AnswerPanel({
           >
             {typing ? "Speak instead" : "Type instead"}
           </button>
-        ) : health === undefined ? null : canRecord ? (
+        ) : canRecord ? (
           "Voice is not connected yet, so answers are typed for now."
         ) : (
           "This browser cannot record here, so answers are typed."

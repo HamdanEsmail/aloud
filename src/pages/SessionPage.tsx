@@ -30,6 +30,12 @@ export function SessionPage({ id }: { id: string }) {
     document.title = title ? `${title} · Aloud` : "Aloud";
   }, [title]);
 
+  // When the exam ends the page turns into the receipt. Start it from the top.
+  const done = session?.status === "done";
+  useEffect(() => {
+    if (done) window.scrollTo({ top: 0 });
+  }, [done]);
+
   if (session === undefined) {
     return (
       <Shell>
