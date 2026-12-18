@@ -32,6 +32,28 @@ type ModelReport = {
   nextQuestion?: string | null;
 };
 
+/** Lists the models this Groq key can use, so the fallback list stays real. */
+export const models = internalAction({
+  args: {},
+  handler: async (): Promise<{ connected: boolean; status?: number; models: string[] }> => {
+    const apiKey = env.GROQ_API_KEY;
+    if (!apiKey) return { connected: false, models: [] };
+
+    const response = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (!response.ok) return { connected: true, status: response.status, models: [] };
+
+    const body = (await response.json()) as { data?: { id?: unknown; active?: unknown }[] };
+    const ids = (body.data ?? [])
+      .filter((model) => model.active !== false)
+      .map((model) => model.id)
+      .filter((id): id is string => typeof id === "string")
+      .sort();
+    return { connected: true, status: response.status, models: ids };
+  },
+});
+
 /** Asks every model in the chain the same question and shows how each one did. */
 export const examiner = internalAction({
   args: { topic: v.optional(v.string()), answer: v.optional(v.string()) },

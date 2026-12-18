@@ -2,6 +2,7 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
+import { DEFAULT_MODELS } from "../convex/lib/llm";
 import schema from "../convex/schema";
 
 /**
@@ -190,7 +191,8 @@ describe("judging an answer", () => {
     let session = await t.query(api.sessions.get, { sessionId });
     expect(session?.status).toBe("stalled");
     expect(session?.judgeError).toContain("busy");
-    expect(calls).toHaveLength(4);
+    // Every model in the list was asked once before giving up.
+    expect(calls).toHaveLength(DEFAULT_MODELS.length);
 
     examiner({ verdict: FIRST_VERDICT });
     await t.mutation(api.sessions.retryJudge, { sessionId, ownerKey: OWNER });

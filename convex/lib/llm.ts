@@ -10,13 +10,15 @@ import { JUDGE_SCHEMA } from "./prompt";
  * a strict shape, then in looser forms if it does not support that.
  */
 
-/** Tried in order. Override with the JUDGE_MODELS setting. */
-export const DEFAULT_MODELS = [
-  "openai/gpt-oss-120b",
-  "qwen/qwen3.8-27b",
-  "openai/gpt-oss-20b",
-  "llama-3.3-70b-versatile",
-];
+/**
+ * Tried in order. Override with the JUDGE_MODELS setting.
+ *
+ * These are the general-purpose chat models the Groq account offered on
+ * 18 December 2026 (`npx convex run probe:models` lists them). On a scripted
+ * answer the first two matched the expected verdicts exactly and the third
+ * missed one "mentioned", which is why it comes last.
+ */
+export const DEFAULT_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
 
 const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const TIMEOUT_MS = 20_000;
