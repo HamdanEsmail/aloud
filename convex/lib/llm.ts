@@ -23,6 +23,46 @@ export const DEFAULT_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "opena
 const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const TIMEOUT_MS = 20_000;
 
+/**
+ * What is left of the free allowance, as the service reports it with every
+ * reply. It is logged with each examiner run, so a slow or failed run can be
+ * traced to an allowance running out.
+ */
+export type Quota = {
+  requestsLimit?: number;
+  requestsLeft?: number;
+  requestsResetIn?: string;
+  tokensLimit?: number;
+  tokensLeft?: number;
+  tokensResetIn?: string;
+  /** Sent with a "too many requests" reply: how long to wait, in seconds. */
+  retryAfter?: string;
+};
+
+function readQuota(headers: Headers): Quota | undefined {
+  const quota: Quota = {};
+  const count = (name: string): number | undefined => {
+    const raw = headers.get(name);
+    const value = raw === null ? NaN : Number(raw);
+    return Number.isFinite(value) ? value : undefined;
+  };
+  const requestsLimit = count("x-ratelimit-limit-requests");
+  const requestsLeft = count("x-ratelimit-remaining-requests");
+  const requestsResetIn = headers.get("x-ratelimit-reset-requests");
+  const tokensLimit = count("x-ratelimit-limit-tokens");
+  const tokensLeft = count("x-ratelimit-remaining-tokens");
+  const tokensResetIn = headers.get("x-ratelimit-reset-tokens");
+  const retryAfter = headers.get("retry-after");
+  if (requestsLimit !== undefined) quota.requestsLimit = requestsLimit;
+  if (requestsLeft !== undefined) quota.requestsLeft = requestsLeft;
+  if (requestsResetIn) quota.requestsResetIn = requestsResetIn;
+  if (tokensLimit !== undefined) quota.tokensLimit = tokensLimit;
+  if (tokensLeft !== undefined) quota.tokensLeft = tokensLeft;
+  if (tokensResetIn) quota.tokensResetIn = tokensResetIn;
+  if (retryAfter) quota.retryAfter = retryAfter;
+  return Object.keys(quota).length > 0 ? quota : undefined;
+}
+
 export type Attempt = {
   model: string;
   result:
@@ -38,6 +78,7 @@ export type Attempt = {
   status?: number;
   /** The service's own error text, for the logs. Never shown to learners. */
   detail?: string;
+  quota?: Quota;
   ms: number;
 };
 
@@ -84,7 +125,7 @@ function requestBodies(model: string, system: string, user: string): Body[] {
 async function callOnce(
   apiKey: string,
   body: Body,
-): Promise<{ status: number; content: string | null; detail?: string }> {
+): Promise<{ status: number; content: string | null; detail?: string; quota?: Quota }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -94,13 +135,18 @@ async function callOnce(
       body: JSON.stringify(body),
       signal: controller.signal,
     });
+    const quota = readQuota(response.headers);
     const raw = await response.text();
     if (!response.ok) {
-      return { status: response.status, content: null, detail: raw.slice(0, 300) };
+      return { status: response.status, content: null, detail: raw.slice(0, 300), quota };
     }
     const data = JSON.parse(raw) as { choices?: { message?: { content?: unknown } }[] };
     const content = data.choices?.[0]?.message?.content;
-    return { status: response.status, content: typeof content === "string" ? content : null };
+    return {
+      status: response.status,
+      content: typeof content === "string" ? content : null,
+      quota,
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -129,14 +175,16 @@ export async function runJudge(options: {
       let result: Attempt["result"];
       let status: number | undefined;
       let detail: string | undefined;
+      let quota: Quota | undefined;
 
       try {
         const reply = await callOnce(options.apiKey, body);
         status = reply.status;
         detail = reply.detail;
+        quota = reply.quota;
         const output = reply.content === null ? null : parseJudgeOutput(reply.content);
         if (output && output.concepts.length > 0) {
-          attempts.push({ model, result: "ok", status, ms: Date.now() - started });
+          attempts.push({ model, result: "ok", status, quota, ms: Date.now() - started });
           return { ok: true, output, model, attempts };
         }
         result = reply.content === null ? classify(status) : "unreadable";
@@ -144,7 +192,7 @@ export async function runJudge(options: {
         result = error instanceof Error && error.name === "AbortError" ? "timeout" : "network";
       }
 
-      attempts.push({ model, result, status, detail, ms: Date.now() - started });
+      attempts.push({ model, result, status, detail, quota, ms: Date.now() - started });
       // A rejected key fails for every model, so stop here.
       if (result === "rejected-key") return { ok: false, attempts };
       // Only a "bad request" is worth repeating in a looser form. Anything
