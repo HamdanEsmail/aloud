@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (the examiner, on Groq, tried in that order); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-18T16:19:57Z
+- **Last updated:** 2026-12-18T16:34:51Z
 
 ## Partner evidence
 
@@ -47,3 +47,13 @@ in a typed answer was caught and quoted on the receipt. Correction: the examiner
 tries three models, not four, because one no longer exists on Groq
 (`convex/lib/llm.ts`). A page error now shows a reload screen instead of a blank
 page (`src/components/ErrorBoundary.tsx`).
+
+### 2026-12-18 - 6bf37bd
+Attacked the examiner with nine trick answers and fixed what slipped
+(`convex/probe.ts`). Orders to mark everything as explained, idea titles read
+off the page and confident nonsense earn no credit, while a correct explanation
+in everyday words is credited. One model blamed a learner for a myth they were
+rejecting, so the examiner now has to say whether a mistake is asserted or
+rejected, and rejected ones are dropped (`convex/lib/prompt.ts`,
+`convex/lib/judging.ts`). All three models pass all nine. Each examiner run also
+logs what is left of Groq's free allowance (`convex/lib/llm.ts`).

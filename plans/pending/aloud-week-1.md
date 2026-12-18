@@ -69,6 +69,7 @@ Nothing new. Submit before 11:59 AM.
 | Accounts | None. A random key kept in the browser proves who started a session | A judge can try the app in seconds. The cost: clearing browser data gives up the session |
 | Addresses | One per session, used for answering, watching and the receipt | The simplest thing to share |
 | Proof rule | A verdict needs a quote of at least four words, found word for word inside one answer | This is what makes the receipt worth trusting |
+| Mistakes the learner rejects | The examiner must label each mistake it reports as asserted or rejected, and rejected ones are dropped in code | In the trick-answer test the smallest model blamed a learner for a myth they were correcting |
 | Session length | At most three answers | Keeps AI calls per session low enough for free tiers |
 | Convex region | US East | Standard price; a deployment's region cannot be changed later |
 | Hosting | Convex serves the site, if step 1.4 passes | One fewer service. GitHub Pages is the fallback |
@@ -84,7 +85,7 @@ The first commits were saved under a placeholder identity, because the builder's
 
 ## Not yet specified
 
-- The numbers for the daily usage limits. They follow from the measured cost of one session.
+- The numbers for the daily usage limits. What was measured on 18 December, from the allowance Groq reports with each reply: each of the three models allows 100 requests a day and 8,000 tokens a minute, and one judgement uses about 1,400 tokens. So one model can judge about five answers a minute, and all three together about 300 answers a day, which is about 100 full exams. The allowance refills gradually, one request every 14 minutes or so for each model. Still to decide: how that is shared out between visitors, and what the page says when it runs out.
 - Whether Convex's hosting serves a session link opened directly. The component's guide says it does (an address with no file ending falls back to the app's index page). The hosted test in step 1.4 confirms it.
 - The size and contents of the answer set for the accuracy measurement.
 - The script for the demo video.
@@ -105,7 +106,7 @@ The first commits were saved under a placeholder identity, because the builder's
 | 1.3 Speech to text | Passed 18 December. `scripts/speech-probe.mjs`: 62 of 62 words of the test recording came back, the first words after 1.7 seconds. A two-minute answer (`--repeat=5`) came back whole, 310 of 310 words, so an answer can outlast the one-minute token |
 | 1.4 Site online | Set up 18 December with Convex's static-hosting component. The upload to a public address waits for the builder's go-ahead |
 | 2.1 Typed exam | Done 18 December, a day early. With the real examiner: a three-answer exam reached 5 of 5 with exact quotes, and a planted mistake was caught and quoted |
-| 2.2 Spoken answer | Works in the browser with the test recording played in place of a microphone: live words, 4 of 5 ideas proven, receipt. Still to do: the builder tries it with a real microphone |
+| 2.2 Spoken answer | Works in the browser with the test recording played in place of a microphone: live words, 4 of 5 ideas proven, receipt. A refused microphone shows a clear message and offers typing. Still to do: the builder tries it with a real microphone, in Chrome or Edge, because the Claude app's built-in browser blocks microphones |
 | 2.3 Watch view | Done 18 December, including verdicts and the follow-up question |
-| 2.4 Tune the examiner | Started: one scripted answer per topic behaves as expected. Still to do: partial, wrong and trick answers |
+| 2.4 Tune the examiner | Done 18 December. Nine trick answers pass on all three models (`npx convex run probe:tricks`), after one fix: a myth the learner rejects is no longer held against them. A wider set of answers across all three topics belongs to step 3.2 |
 | 3.1 to 3.7 | Not started |

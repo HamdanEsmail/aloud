@@ -19,6 +19,8 @@ An AI that grades you can also make things up. Aloud does not take its word for 
 
 These rules are ordinary code with tests ([convex/lib](convex/lib), [tests](tests)). They do not depend on the AI behaving.
 
+The examiner is also tested against answers written to fool it ([convex/probe.ts](convex/probe.ts)): an order to mark everything as explained, the right terms with no explanation, the idea titles read straight off the page, confident nonsense, and an order hidden inside a real answer. None of them earns credit, while a correct explanation in everyday words does. On 18 December 2026 all three examiner models passed all nine of these.
+
 ## How it is built
 
 | Part | What it does here |
@@ -59,11 +61,12 @@ Two more checks talk to the real services, once the keys are set:
 
 ```
 npx convex run probe:examiner
+npx convex run probe:tricks
 powershell -File scripts/make-test-voice.ps1
 node --env-file=.env.local scripts/speech-probe.mjs --judge
 ```
 
-The first asks each examiner model the same scripted question and shows how each one did. The other two make a spoken test recording with the Windows voice, stream it to the transcriber the way a browser would, and hand the words to the examiner.
+The first asks each examiner model the same scripted question and shows how each one did. The second plays the trick answers. The last two make a spoken test recording with the Windows voice, stream it to the transcriber the way a browser would, and hand the words to the examiner.
 
 ## Licence
 
