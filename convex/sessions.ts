@@ -147,8 +147,9 @@ export const summaries = query({
 });
 
 /**
- * When each word of a finished exam was spoken, for playing it back. Typed
- * answers have no timings. Fetched only when someone presses play.
+ * When each word of a finished exam was spoken, so that it can be played back
+ * at the pace it was said. Typed answers have no timings. Only the receipt of
+ * an exam with a spoken answer asks for this.
  */
 export const timings = query({
   args: { sessionId: v.string() },

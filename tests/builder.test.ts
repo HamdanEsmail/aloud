@@ -121,6 +121,15 @@ describe("turning a draft into an exam from notes", () => {
     expect(finished.rubric.concepts[3].signals).toEqual(["oxygen", "comes"]);
   });
 
+  test("swaps the special hyphens a model writes for ordinary ones", () => {
+    const fancy = draft({ title: "Why re\u2011reading feels effective" });
+    fancy.ideas[0].label = "Light\u2010driven energy";
+    const finished = finishExam(fancy, { notes: NOTES });
+    if (!finished.ok) throw new Error("expected an exam");
+    expect(finished.rubric.title).toBe("Why re-reading feels effective");
+    expect(finished.rubric.concepts[0].label).toBe("Light-driven energy");
+  });
+
   test("never keeps more than six ideas", () => {
     const many = draft();
     const base = many.ideas[0];

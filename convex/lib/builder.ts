@@ -116,7 +116,9 @@ function text(value: unknown): string {
 
 /** One tidy line, cut at `max` characters. */
 function line(value: string, max: number): string {
-  const tidy = value.replace(/\s+/g, " ").trim();
+  // AI models like to write "re‑reading" with a special non-breaking hyphen,
+  // which many typefaces cannot draw. An ordinary hyphen reads the same.
+  const tidy = value.replace(/[\u2010\u2011]/g, "-").replace(/\s+/g, " ").trim();
   return tidy.length > max ? tidy.slice(0, max - 1).trimEnd() + "…" : tidy;
 }
 
