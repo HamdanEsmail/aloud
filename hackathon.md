@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (on Groq, tried in that order; they mark answers and write exams from notes); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-18T19:52:25Z
+- **Last updated:** 2026-12-19T07:27:59Z
 
 ## Partner evidence
 
@@ -87,3 +87,19 @@ typed, marked answer all worked. The code is now public on GitHub, and the
 README shows the app with screenshots and a diagram of how the parts talk to
 each other (`README.md`, `docs/`). The launch on a production backend is still
 to come, so the live app line above stays empty until then.
+
+### 2026-12-19 - e74f599
+Measured the examiner against marks set in advance. Thirty-six answers were
+written for the test, and their marks were committed before any answer was
+shown to the examiner (`convex/lib/accuracySet.ts`, `convex/accuracy.ts`,
+`scripts/accuracy.mjs`). On one run its ticks matched the marks on all 36: 72
+given, 72 earned. The keyword matcher behind the live hints earned 51 of its 87
+(`docs/accuracy/summary.md`). The answers were written by an AI as clear cases,
+not collected from students, and the README says so beside the numbers.
+Also new: a 91-second demo video made by code. One real spoken exam, sat with a
+computer voice through AssemblyAI and the examiner on the dev deployment
+(`scripts/record-demo.mjs`, `video/data/demo.json`), is replayed with the app's
+own parts and photographed frame by frame (`video/`). It is not a screen
+recording, and its last card says so. The README now names ReExplain, the
+closest earlier app, and says how the two differ. 139 tests pass. The launch on
+a production backend is still to come.
