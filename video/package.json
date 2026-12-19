@@ -1,0 +1,13 @@
+{
+  "name": "aloud-video",
+  "private": true,
+  "type": "module",
+  "description": "Turns the reel page into a video file. Not needed to run Aloud.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "puppeteer-core": "^26.3.0"
+  }
+}

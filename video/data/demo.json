@@ -1,0 +1,2130 @@
+{
+  "recordedAt": "2026-12-19T06:47:55.808Z",
+  "topic": "vaccines",
+  "sessionPath": "/s/jn7733kjtahyz30etnhkfwnypx8mdfsn",
+  "opening": {
+    "answers": [],
+    "concepts": [
+      {
+        "detail": null,
+        "id": "preview",
+        "label": "A harmless preview of the germ",
+        "note": null,
+        "quote": null,
+        "round": null,
+        "source": null,
+        "status": "idle"
+      },
+      {
+        "detail": null,
+        "id": "response",
+        "label": "The immune system responds",
+        "note": null,
+        "quote": null,
+        "round": null,
+        "source": null,
+        "status": "idle"
+      },
+      {
+        "detail": null,
+        "id": "memory",
+        "label": "Memory cells remain",
+        "note": null,
+        "quote": null,
+        "round": null,
+        "source": null,
+        "status": "idle"
+      },
+      {
+        "detail": null,
+        "id": "faster",
+        "label": "A faster response to the real germ",
+        "note": null,
+        "quote": null,
+        "round": null,
+        "source": null,
+        "status": "idle"
+      },
+      {
+        "detail": null,
+        "id": "herd",
+        "label": "Protecting people around you",
+        "note": null,
+        "quote": null,
+        "round": null,
+        "source": null,
+        "status": "idle"
+      }
+    ],
+    "endedAt": null,
+    "examKey": "vaccines",
+    "finishReason": null,
+    "flags": [],
+    "id": "jn7733kjtahyz30etnhkfwnypx8mdfsn",
+    "judgeError": null,
+    "judgedBy": null,
+    "maxRounds": 3,
+    "origin": "sample",
+    "question": "Explain how a vaccine protects you from a disease you have never had.",
+    "rejectedQuotes": 0,
+    "round": 0,
+    "sourceUrl": null,
+    "startedAt": 1797662822260.2874,
+    "status": "answering",
+    "title": "How a vaccine protects you",
+    "topic": "vaccines"
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "question": "Explain how a vaccine protects you from a disease you have never had.",
+      "spokenText": "Okay, so a vaccine shows your body a harmless piece of the germ, so you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs that are already in you, kind of like an antibiotic.",
+      "transcript": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs that are already in you. Kind of like an antibiotic.",
+      "durationMs": 18719,
+      "words": [
+        {
+          "text": "Okay,",
+          "start": 0,
+          "end": 394
+        },
+        {
+          "text": "so",
+          "start": 409,
+          "end": 566
+        },
+        {
+          "text": "a",
+          "start": 581,
+          "end": 659
+        },
+        {
+          "text": "vaccine",
+          "start": 674,
+          "end": 1225
+        },
+        {
+          "text": "shows",
+          "start": 1240,
+          "end": 1634
+        },
+        {
+          "text": "your",
+          "start": 1649,
+          "end": 1964
+        },
+        {
+          "text": "body",
+          "start": 1979,
+          "end": 2294
+        },
+        {
+          "text": "a",
+          "start": 2309,
+          "end": 2387
+        },
+        {
+          "text": "harmless",
+          "start": 2402,
+          "end": 3032
+        },
+        {
+          "text": "piece",
+          "start": 3047,
+          "end": 3441
+        },
+        {
+          "text": "of",
+          "start": 3456,
+          "end": 3613
+        },
+        {
+          "text": "the",
+          "start": 3628,
+          "end": 3864
+        },
+        {
+          "text": "germ.",
+          "start": 3879,
+          "end": 4273
+        },
+        {
+          "text": "So",
+          "start": 4288,
+          "end": 4437
+        },
+        {
+          "text": "you",
+          "start": 4451,
+          "end": 4675
+        },
+        {
+          "text": "don't",
+          "start": 4689,
+          "end": 5062
+        },
+        {
+          "text": "actually",
+          "start": 5076,
+          "end": 5673
+        },
+        {
+          "text": "get",
+          "start": 5687,
+          "end": 5911
+        },
+        {
+          "text": "sick",
+          "start": 5925,
+          "end": 6223
+        },
+        {
+          "text": "from",
+          "start": 6237,
+          "end": 6535
+        },
+        {
+          "text": "it.",
+          "start": 6549,
+          "end": 6773
+        },
+        {
+          "text": "Your",
+          "start": 6784,
+          "end": 7077
+        },
+        {
+          "text": "immune",
+          "start": 7091,
+          "end": 7531
+        },
+        {
+          "text": "system",
+          "start": 7545,
+          "end": 7985
+        },
+        {
+          "text": "spots",
+          "start": 7999,
+          "end": 8365
+        },
+        {
+          "text": "that",
+          "start": 8379,
+          "end": 8672
+        },
+        {
+          "text": "piece",
+          "start": 8686,
+          "end": 9052
+        },
+        {
+          "text": "and",
+          "start": 9066,
+          "end": 9286
+        },
+        {
+          "text": "makes",
+          "start": 9300,
+          "end": 9666
+        },
+        {
+          "text": "antibodies",
+          "start": 9680,
+          "end": 10413
+        },
+        {
+          "text": "to",
+          "start": 10427,
+          "end": 10573
+        },
+        {
+          "text": "fight",
+          "start": 10587,
+          "end": 10953
+        },
+        {
+          "text": "it.",
+          "start": 10967,
+          "end": 11187
+        },
+        {
+          "text": "And",
+          "start": 11200,
+          "end": 11429
+        },
+        {
+          "text": "I",
+          "start": 11444,
+          "end": 11520
+        },
+        {
+          "text": "think",
+          "start": 11535,
+          "end": 11917
+        },
+        {
+          "text": "the",
+          "start": 11932,
+          "end": 12161
+        },
+        {
+          "text": "vaccine",
+          "start": 12176,
+          "end": 12711
+        },
+        {
+          "text": "also",
+          "start": 12726,
+          "end": 13031
+        },
+        {
+          "text": "kills",
+          "start": 13046,
+          "end": 13428
+        },
+        {
+          "text": "any",
+          "start": 13443,
+          "end": 13672
+        },
+        {
+          "text": "germs",
+          "start": 13687,
+          "end": 14069
+        },
+        {
+          "text": "that",
+          "start": 14084,
+          "end": 14389
+        },
+        {
+          "text": "are",
+          "start": 14404,
+          "end": 14633
+        },
+        {
+          "text": "already",
+          "start": 14648,
+          "end": 15183
+        },
+        {
+          "text": "in",
+          "start": 15198,
+          "end": 15350
+        },
+        {
+          "text": "you.",
+          "start": 15365,
+          "end": 15670
+        },
+        {
+          "text": "Kind",
+          "start": 15680,
+          "end": 16034
+        },
+        {
+          "text": "of",
+          "start": 16051,
+          "end": 16228
+        },
+        {
+          "text": "like",
+          "start": 16245,
+          "end": 16599
+        },
+        {
+          "text": "an",
+          "start": 16616,
+          "end": 16793
+        },
+        {
+          "text": "antibiotic.",
+          "start": 16810,
+          "end": 17786
+        }
+      ],
+      "partials": [
+        {
+          "atMs": 1057,
+          "text": "Okay,"
+        },
+        {
+          "atMs": 2057,
+          "text": "Okay, so a vaccine should"
+        },
+        {
+          "atMs": 3152,
+          "text": "Okay, so a vaccine shows your body a harmless"
+        },
+        {
+          "atMs": 4257,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ."
+        },
+        {
+          "atMs": 4790,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So"
+        },
+        {
+          "atMs": 5757,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually"
+        },
+        {
+          "atMs": 6753,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it."
+        },
+        {
+          "atMs": 7655,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your"
+        },
+        {
+          "atMs": 8754,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots"
+        },
+        {
+          "atMs": 9854,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes"
+        },
+        {
+          "atMs": 10958,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it."
+        },
+        {
+          "atMs": 12257,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And"
+        },
+        {
+          "atMs": 13252,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also"
+        },
+        {
+          "atMs": 14356,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs"
+        },
+        {
+          "atMs": 15549,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs that are already in you."
+        },
+        {
+          "atMs": 16260,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs that are already in you. Kinda."
+        },
+        {
+          "atMs": 17255,
+          "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs that are already in you. Kind of like an antibiotic."
+        }
+      ],
+      "levels": [
+        0.007,
+        0.501,
+        0.303,
+        0.496,
+        0.403,
+        0.069,
+        0,
+        0,
+        0,
+        0.107,
+        0.475,
+        0.529,
+        0.397,
+        0.709,
+        0.607,
+        0.393,
+        0.494,
+        0.341,
+        0.397,
+        0.418,
+        0.305,
+        0.354,
+        0.428,
+        0.645,
+        0.577,
+        0.381,
+        0.333,
+        0.526,
+        0.623,
+        0.431,
+        0.46,
+        0.157,
+        0.409,
+        0.377,
+        0.419,
+        0.367,
+        0.426,
+        0.412,
+        0.378,
+        0.245,
+        0.098,
+        0.002,
+        0,
+        0,
+        0.024,
+        0.126,
+        0.436,
+        0.324,
+        0.48,
+        0.527,
+        0.501,
+        0.396,
+        0.626,
+        0.299,
+        0.367,
+        0.391,
+        0.381,
+        0.608,
+        0.069,
+        0.452,
+        0.435,
+        0.503,
+        0.538,
+        0.306,
+        0.122,
+        0.021,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.023,
+        0.365,
+        0.437,
+        0.374,
+        0.447,
+        0.428,
+        0.312,
+        0.297,
+        0.113,
+        0.385,
+        0.294,
+        0.149,
+        0.528,
+        0.427,
+        0.048,
+        0.386,
+        0.053,
+        0.43,
+        0.376,
+        0.083,
+        0.373,
+        0.481,
+        0.433,
+        0.102,
+        0.527,
+        0.459,
+        0.433,
+        0.425,
+        0.458,
+        0.314,
+        0.17,
+        0.258,
+        0.163,
+        0.68,
+        0.598,
+        0.314,
+        0.044,
+        0.001,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.443,
+        0.449,
+        0.493,
+        0.541,
+        0.527,
+        0.371,
+        0.406,
+        0.694,
+        0.599,
+        0.396,
+        0.515,
+        0.339,
+        0.557,
+        0.367,
+        0.425,
+        0.327,
+        0.553,
+        0.498,
+        0.304,
+        0.459,
+        0.466,
+        0.413,
+        0.437,
+        0.245,
+        0.095,
+        0.349,
+        0.493,
+        0.489,
+        0.576,
+        0.492,
+        0.632,
+        0.382,
+        0.35,
+        0.403,
+        0.412,
+        0.378,
+        0.128,
+        0,
+        0,
+        0,
+        0.093,
+        0.63,
+        0.618,
+        0.343,
+        0.518,
+        0.464,
+        0.642,
+        0.416,
+        0.383,
+        0.48,
+        0.392,
+        0.432,
+        0.689,
+        0.607,
+        0.5,
+        0.361,
+        0.231,
+        0.036,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "transcriber": "assemblyai-stt-3-7-realtime-agent",
+      "markedAfterMs": 1079,
+      "after": {
+        "answers": [
+          {
+            "durationMs": 18719,
+            "question": "Explain how a vaccine protects you from a disease you have never had.",
+            "round": 0,
+            "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs that are already in you. Kind of like an antibiotic.",
+            "via": "voice"
+          }
+        ],
+        "concepts": [
+          {
+            "detail": null,
+            "id": "preview",
+            "label": "A harmless preview of the germ",
+            "note": "states the core idea of a harmless preview",
+            "quote": "a vaccine shows your body a harmless piece of the germ",
+            "round": 0,
+            "source": null,
+            "status": "proven"
+          },
+          {
+            "detail": null,
+            "id": "response",
+            "label": "The immune system responds",
+            "note": "describes the immune response correctly",
+            "quote": "Your immune system spots that piece and makes antibodies to fight it",
+            "round": 0,
+            "source": null,
+            "status": "proven"
+          },
+          {
+            "detail": null,
+            "id": "memory",
+            "label": "Memory cells remain",
+            "note": null,
+            "quote": null,
+            "round": null,
+            "source": null,
+            "status": "idle"
+          },
+          {
+            "detail": null,
+            "id": "faster",
+            "label": "A faster response to the real germ",
+            "note": null,
+            "quote": null,
+            "round": null,
+            "source": null,
+            "status": "idle"
+          },
+          {
+            "detail": null,
+            "id": "herd",
+            "label": "Protecting people around you",
+            "note": null,
+            "quote": null,
+            "round": null,
+            "source": null,
+            "status": "idle"
+          }
+        ],
+        "endedAt": null,
+        "examKey": "vaccines",
+        "finishReason": null,
+        "flags": [
+          {
+            "id": "medicine",
+            "label": "Treating a vaccine as a cure",
+            "note": "treats vaccine as a germ‑killing medicine",
+            "quote": "the vaccine also kills any germs that are already in you",
+            "round": 0
+          }
+        ],
+        "id": "jn7733kjtahyz30etnhkfwnypx8mdfsn",
+        "judgeError": null,
+        "judgedBy": "openai/gpt-oss-120b",
+        "maxRounds": 3,
+        "origin": "sample",
+        "question": "Can you explain what remains in the body after the initial response that helps you fight the disease faster later?",
+        "rejectedQuotes": 0,
+        "round": 1,
+        "sourceUrl": null,
+        "startedAt": 1797662822260.2874,
+        "status": "answering",
+        "title": "How a vaccine protects you",
+        "topic": "vaccines"
+      }
+    },
+    {
+      "round": 1,
+      "question": "Can you explain what remains in the body after the initial response that helps you fight the disease faster later?",
+      "spokenText": "Right. After that, some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up, your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread easily, which protects people who can't have the vaccine.",
+      "transcript": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread easily, which protects people who can't have the vaccine.",
+      "durationMs": 21125,
+      "words": [
+        {
+          "text": "Right.",
+          "start": 0,
+          "end": 800
+        },
+        {
+          "text": "After",
+          "start": 800,
+          "end": 1474
+        },
+        {
+          "text": "that?",
+          "start": 1500,
+          "end": 2174
+        },
+        {
+          "text": "Some",
+          "start": 2176,
+          "end": 2446
+        },
+        {
+          "text": "memory",
+          "start": 2459,
+          "end": 2864
+        },
+        {
+          "text": "cells",
+          "start": 2877,
+          "end": 3214
+        },
+        {
+          "text": "stay",
+          "start": 3227,
+          "end": 3497
+        },
+        {
+          "text": "behind",
+          "start": 3510,
+          "end": 3915
+        },
+        {
+          "text": "and",
+          "start": 3928,
+          "end": 4130
+        },
+        {
+          "text": "remember",
+          "start": 4143,
+          "end": 4683
+        },
+        {
+          "text": "what",
+          "start": 4696,
+          "end": 4966
+        },
+        {
+          "text": "the",
+          "start": 4979,
+          "end": 5181
+        },
+        {
+          "text": "germ",
+          "start": 5194,
+          "end": 5464
+        },
+        {
+          "text": "looks",
+          "start": 5477,
+          "end": 5814
+        },
+        {
+          "text": "like.",
+          "start": 5827,
+          "end": 6164
+        },
+        {
+          "text": "So",
+          "start": 6176,
+          "end": 6361
+        },
+        {
+          "text": "if",
+          "start": 6379,
+          "end": 6564
+        },
+        {
+          "text": "the",
+          "start": 6582,
+          "end": 6859
+        },
+        {
+          "text": "real",
+          "start": 6877,
+          "end": 7247
+        },
+        {
+          "text": "germ",
+          "start": 7265,
+          "end": 7635
+        },
+        {
+          "text": "ever",
+          "start": 7653,
+          "end": 8023
+        },
+        {
+          "text": "turns",
+          "start": 8041,
+          "end": 8504
+        },
+        {
+          "text": "up...",
+          "start": 8522,
+          "end": 8985
+        },
+        {
+          "text": "your",
+          "start": 8992,
+          "end": 9278
+        },
+        {
+          "text": "body",
+          "start": 9292,
+          "end": 9578
+        },
+        {
+          "text": "reacts",
+          "start": 9592,
+          "end": 10021
+        },
+        {
+          "text": "much",
+          "start": 10035,
+          "end": 10321
+        },
+        {
+          "text": "faster",
+          "start": 10335,
+          "end": 10764
+        },
+        {
+          "text": "and",
+          "start": 10778,
+          "end": 10992
+        },
+        {
+          "text": "beats",
+          "start": 11006,
+          "end": 11363
+        },
+        {
+          "text": "it",
+          "start": 11377,
+          "end": 11520
+        },
+        {
+          "text": "before",
+          "start": 11534,
+          "end": 11963
+        },
+        {
+          "text": "you",
+          "start": 11977,
+          "end": 12191
+        },
+        {
+          "text": "feel",
+          "start": 12205,
+          "end": 12491
+        },
+        {
+          "text": "ill.",
+          "start": 12505,
+          "end": 12791
+        },
+        {
+          "text": "And",
+          "start": 12800,
+          "end": 13014
+        },
+        {
+          "text": "when",
+          "start": 13028,
+          "end": 13313
+        },
+        {
+          "text": "enough",
+          "start": 13327,
+          "end": 13755
+        },
+        {
+          "text": "people",
+          "start": 13769,
+          "end": 14197
+        },
+        {
+          "text": "are",
+          "start": 14211,
+          "end": 14425
+        },
+        {
+          "text": "vaccinated,",
+          "start": 14439,
+          "end": 15223
+        },
+        {
+          "text": "the",
+          "start": 15237,
+          "end": 15451
+        },
+        {
+          "text": "germ",
+          "start": 15465,
+          "end": 15750
+        },
+        {
+          "text": "can't",
+          "start": 15764,
+          "end": 16120
+        },
+        {
+          "text": "spread",
+          "start": 16134,
+          "end": 16562
+        },
+        {
+          "text": "easily,",
+          "start": 16576,
+          "end": 17075
+        },
+        {
+          "text": "which",
+          "start": 17089,
+          "end": 17445
+        },
+        {
+          "text": "protects",
+          "start": 17459,
+          "end": 18029
+        },
+        {
+          "text": "people",
+          "start": 18043,
+          "end": 18471
+        },
+        {
+          "text": "who",
+          "start": 18485,
+          "end": 18699
+        },
+        {
+          "text": "can't",
+          "start": 18713,
+          "end": 19069
+        },
+        {
+          "text": "have",
+          "start": 19083,
+          "end": 19368
+        },
+        {
+          "text": "the",
+          "start": 19382,
+          "end": 19596
+        },
+        {
+          "text": "vaccine.",
+          "start": 19610,
+          "end": 20180
+        }
+      ],
+      "partials": [
+        {
+          "atMs": 871,
+          "text": "Right."
+        },
+        {
+          "atMs": 1664,
+          "text": "Right. That"
+        },
+        {
+          "atMs": 2366,
+          "text": "Right. After that?"
+        },
+        {
+          "atMs": 2675,
+          "text": "Right. After that? She"
+        },
+        {
+          "atMs": 3663,
+          "text": "Right. After that? some memory cells stay."
+        },
+        {
+          "atMs": 4764,
+          "text": "Right. After that? some memory cells stay behind and remember"
+        },
+        {
+          "atMs": 5866,
+          "text": "Right. After that? some memory cells stay behind and remember what the germ looks like."
+        },
+        {
+          "atMs": 6364,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like."
+        },
+        {
+          "atMs": 7173,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So"
+        },
+        {
+          "atMs": 8169,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever"
+        },
+        {
+          "atMs": 9066,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up,"
+        },
+        {
+          "atMs": 9155,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up..."
+        },
+        {
+          "atMs": 9564,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... you"
+        },
+        {
+          "atMs": 10459,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... Your body reacts much"
+        },
+        {
+          "atMs": 11561,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... Your body reacts much faster and beats it"
+        },
+        {
+          "atMs": 12667,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill."
+        },
+        {
+          "atMs": 13660,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And"
+        },
+        {
+          "atMs": 14666,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are"
+        },
+        {
+          "atMs": 15672,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated,"
+        },
+        {
+          "atMs": 16754,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread."
+        },
+        {
+          "atMs": 17560,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread easily."
+        },
+        {
+          "atMs": 18559,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread easily, which protects people."
+        },
+        {
+          "atMs": 19569,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread easily, which protects people who can't have the"
+        },
+        {
+          "atMs": 20463,
+          "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread easily, which protects people who can't have the vaccine."
+        }
+      ],
+      "levels": [
+        0.009,
+        0.76,
+        0.74,
+        0.272,
+        0.086,
+        0.031,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.3,
+        0.517,
+        0.241,
+        0.306,
+        0.562,
+        0.431,
+        0.075,
+        0.001,
+        0,
+        0,
+        0.018,
+        0.087,
+        0.55,
+        0.389,
+        0.477,
+        0.477,
+        0.468,
+        0.342,
+        0.527,
+        0.705,
+        0.241,
+        0.126,
+        0.579,
+        0.493,
+        0.302,
+        0.48,
+        0.574,
+        0.373,
+        0.356,
+        0.471,
+        0.423,
+        0.481,
+        0.376,
+        0.487,
+        0.506,
+        0.377,
+        0.44,
+        0.416,
+        0.453,
+        0.27,
+        0.496,
+        0.482,
+        0.108,
+        0.664,
+        0.626,
+        0.209,
+        0.042,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.137,
+        0.484,
+        0.547,
+        0.293,
+        0.387,
+        0.41,
+        0.554,
+        0.501,
+        0.421,
+        0.438,
+        0.381,
+        0.471,
+        0.432,
+        0.272,
+        0.524,
+        0.46,
+        0.304,
+        0.455,
+        0.324,
+        0.017,
+        0,
+        0,
+        0,
+        0.032,
+        0.358,
+        0.423,
+        0.598,
+        0.5,
+        0.351,
+        0.408,
+        0.422,
+        0.579,
+        0.099,
+        0.349,
+        0.551,
+        0.43,
+        0.123,
+        0.615,
+        0.509,
+        0.428,
+        0.427,
+        0.415,
+        0.492,
+        0.45,
+        0.172,
+        0.432,
+        0.334,
+        0.406,
+        0.635,
+        0.539,
+        0.341,
+        0.207,
+        0.438,
+        0.437,
+        0.358,
+        0.562,
+        0.4,
+        0.06,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.002,
+        0.447,
+        0.342,
+        0.428,
+        0.517,
+        0.448,
+        0.316,
+        0.083,
+        0.415,
+        0.507,
+        0.447,
+        0.53,
+        0.441,
+        0.683,
+        0.583,
+        0.408,
+        0.432,
+        0.403,
+        0.322,
+        0.066,
+        0.001,
+        0,
+        0,
+        0.024,
+        0.416,
+        0.404,
+        0.547,
+        0.291,
+        0.128,
+        0.477,
+        0.239,
+        0.128,
+        0.569,
+        0.56,
+        0.392,
+        0.417,
+        0.423,
+        0.304,
+        0.208,
+        0.013,
+        0,
+        0,
+        0.006,
+        0.462,
+        0.229,
+        0.06,
+        0.395,
+        0.556,
+        0.519,
+        0.1,
+        0.101,
+        0.421,
+        0.48,
+        0.398,
+        0.295,
+        0.065,
+        0.458,
+        0.355,
+        0.406,
+        0.631,
+        0.434,
+        0.55,
+        0.689,
+        0.407,
+        0.35,
+        0.312,
+        0.185,
+        0.018,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "transcriber": "assemblyai-stt-3-7-realtime-agent",
+      "markedAfterMs": 1057,
+      "after": {
+        "answers": [
+          {
+            "durationMs": 18719,
+            "question": "Explain how a vaccine protects you from a disease you have never had.",
+            "round": 0,
+            "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs that are already in you. Kind of like an antibiotic.",
+            "via": "voice"
+          },
+          {
+            "durationMs": 21125,
+            "question": "Can you explain what remains in the body after the initial response that helps you fight the disease faster later?",
+            "round": 1,
+            "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread easily, which protects people who can't have the vaccine.",
+            "via": "voice"
+          }
+        ],
+        "concepts": [
+          {
+            "detail": "A vaccine shows the body a harmless version or piece of the germ, or instructions for making a piece, without causing the disease.",
+            "id": "preview",
+            "label": "A harmless preview of the germ",
+            "note": "states the core idea of a harmless preview",
+            "quote": "a vaccine shows your body a harmless piece of the germ",
+            "round": 0,
+            "source": null,
+            "status": "proven"
+          },
+          {
+            "detail": "The immune system recognises the piece as foreign and builds a defence against it, such as antibodies and trained immune cells.",
+            "id": "response",
+            "label": "The immune system responds",
+            "note": "describes the immune response correctly",
+            "quote": "Your immune system spots that piece and makes antibodies to fight it",
+            "round": 0,
+            "source": null,
+            "status": "proven"
+          },
+          {
+            "detail": "After the response, long-lived memory cells stay in the body and remember what the germ looks like.",
+            "id": "memory",
+            "label": "Memory cells remain",
+            "note": "Learner correctly describes memory cells remaining.",
+            "quote": "Some memory cells stay behind and remember what the germ looks like",
+            "round": 1,
+            "source": null,
+            "status": "proven"
+          },
+          {
+            "detail": "If the real germ arrives later, the body responds much faster and more strongly, so you do not get ill or the illness is milder.",
+            "id": "faster",
+            "label": "A faster response to the real germ",
+            "note": "Learner explains faster response on later exposure.",
+            "quote": "your body reacts much faster and beats it before you feel ill",
+            "round": 1,
+            "source": null,
+            "status": "proven"
+          },
+          {
+            "detail": "When enough people are immune the germ cannot spread easily, which protects people who cannot be vaccinated.",
+            "id": "herd",
+            "label": "Protecting people around you",
+            "note": "Learner describes herd immunity correctly.",
+            "quote": "And when enough people are vaccinated, the germ can't spread easily, which protects people who can't have the vaccine",
+            "round": 1,
+            "source": null,
+            "status": "proven"
+          }
+        ],
+        "endedAt": 1797662870852,
+        "examKey": "vaccines",
+        "finishReason": "all-proven",
+        "flags": [
+          {
+            "id": "medicine",
+            "label": "Treating a vaccine as a cure",
+            "note": "treats vaccine as a germ‑killing medicine",
+            "quote": "the vaccine also kills any germs that are already in you",
+            "round": 0
+          }
+        ],
+        "id": "jn7733kjtahyz30etnhkfwnypx8mdfsn",
+        "judgeError": null,
+        "judgedBy": "openai/gpt-oss-120b",
+        "maxRounds": 3,
+        "origin": "sample",
+        "question": "Can you explain what remains in the body after the initial response that helps you fight the disease faster later?",
+        "rejectedQuotes": 0,
+        "round": 1,
+        "sourceUrl": null,
+        "startedAt": 1797662822260.2874,
+        "status": "done",
+        "title": "How a vaccine protects you",
+        "topic": "vaccines"
+      }
+    }
+  ],
+  "final": {
+    "answers": [
+      {
+        "durationMs": 18719,
+        "question": "Explain how a vaccine protects you from a disease you have never had.",
+        "round": 0,
+        "text": "Okay, so a vaccine shows your body a harmless piece of the germ. So you don't actually get sick from it. Your immune system spots that piece and makes antibodies to fight it. And I think the vaccine also kills any germs that are already in you. Kind of like an antibiotic.",
+        "via": "voice"
+      },
+      {
+        "durationMs": 21125,
+        "question": "Can you explain what remains in the body after the initial response that helps you fight the disease faster later?",
+        "round": 1,
+        "text": "Right. After that? Some memory cells stay behind and remember what the germ looks like. So if the real germ ever turns up... your body reacts much faster and beats it before you feel ill. And when enough people are vaccinated, the germ can't spread easily, which protects people who can't have the vaccine.",
+        "via": "voice"
+      }
+    ],
+    "concepts": [
+      {
+        "detail": "A vaccine shows the body a harmless version or piece of the germ, or instructions for making a piece, without causing the disease.",
+        "id": "preview",
+        "label": "A harmless preview of the germ",
+        "note": "states the core idea of a harmless preview",
+        "quote": "a vaccine shows your body a harmless piece of the germ",
+        "round": 0,
+        "source": null,
+        "status": "proven"
+      },
+      {
+        "detail": "The immune system recognises the piece as foreign and builds a defence against it, such as antibodies and trained immune cells.",
+        "id": "response",
+        "label": "The immune system responds",
+        "note": "describes the immune response correctly",
+        "quote": "Your immune system spots that piece and makes antibodies to fight it",
+        "round": 0,
+        "source": null,
+        "status": "proven"
+      },
+      {
+        "detail": "After the response, long-lived memory cells stay in the body and remember what the germ looks like.",
+        "id": "memory",
+        "label": "Memory cells remain",
+        "note": "Learner correctly describes memory cells remaining.",
+        "quote": "Some memory cells stay behind and remember what the germ looks like",
+        "round": 1,
+        "source": null,
+        "status": "proven"
+      },
+      {
+        "detail": "If the real germ arrives later, the body responds much faster and more strongly, so you do not get ill or the illness is milder.",
+        "id": "faster",
+        "label": "A faster response to the real germ",
+        "note": "Learner explains faster response on later exposure.",
+        "quote": "your body reacts much faster and beats it before you feel ill",
+        "round": 1,
+        "source": null,
+        "status": "proven"
+      },
+      {
+        "detail": "When enough people are immune the germ cannot spread easily, which protects people who cannot be vaccinated.",
+        "id": "herd",
+        "label": "Protecting people around you",
+        "note": "Learner describes herd immunity correctly.",
+        "quote": "And when enough people are vaccinated, the germ can't spread easily, which protects people who can't have the vaccine",
+        "round": 1,
+        "source": null,
+        "status": "proven"
+      }
+    ],
+    "endedAt": 1797662870852,
+    "examKey": "vaccines",
+    "finishReason": "all-proven",
+    "flags": [
+      {
+        "id": "medicine",
+        "label": "Treating a vaccine as a cure",
+        "note": "treats vaccine as a germ‑killing medicine",
+        "quote": "the vaccine also kills any germs that are already in you",
+        "round": 0
+      }
+    ],
+    "id": "jn7733kjtahyz30etnhkfwnypx8mdfsn",
+    "judgeError": null,
+    "judgedBy": "openai/gpt-oss-120b",
+    "maxRounds": 3,
+    "origin": "sample",
+    "question": "Can you explain what remains in the body after the initial response that helps you fight the disease faster later?",
+    "rejectedQuotes": 0,
+    "round": 1,
+    "sourceUrl": null,
+    "startedAt": 1797662822260.2874,
+    "status": "done",
+    "title": "How a vaccine protects you",
+    "topic": "vaccines"
+  },
+  "timings": [
+    {
+      "round": 0,
+      "words": [
+        {
+          "end": 394,
+          "start": 0,
+          "text": "Okay,"
+        },
+        {
+          "end": 566,
+          "start": 409,
+          "text": "so"
+        },
+        {
+          "end": 659,
+          "start": 581,
+          "text": "a"
+        },
+        {
+          "end": 1225,
+          "start": 674,
+          "text": "vaccine"
+        },
+        {
+          "end": 1634,
+          "start": 1240,
+          "text": "shows"
+        },
+        {
+          "end": 1964,
+          "start": 1649,
+          "text": "your"
+        },
+        {
+          "end": 2294,
+          "start": 1979,
+          "text": "body"
+        },
+        {
+          "end": 2387,
+          "start": 2309,
+          "text": "a"
+        },
+        {
+          "end": 3032,
+          "start": 2402,
+          "text": "harmless"
+        },
+        {
+          "end": 3441,
+          "start": 3047,
+          "text": "piece"
+        },
+        {
+          "end": 3613,
+          "start": 3456,
+          "text": "of"
+        },
+        {
+          "end": 3864,
+          "start": 3628,
+          "text": "the"
+        },
+        {
+          "end": 4273,
+          "start": 3879,
+          "text": "germ."
+        },
+        {
+          "end": 4437,
+          "start": 4288,
+          "text": "So"
+        },
+        {
+          "end": 4675,
+          "start": 4451,
+          "text": "you"
+        },
+        {
+          "end": 5062,
+          "start": 4689,
+          "text": "don't"
+        },
+        {
+          "end": 5673,
+          "start": 5076,
+          "text": "actually"
+        },
+        {
+          "end": 5911,
+          "start": 5687,
+          "text": "get"
+        },
+        {
+          "end": 6223,
+          "start": 5925,
+          "text": "sick"
+        },
+        {
+          "end": 6535,
+          "start": 6237,
+          "text": "from"
+        },
+        {
+          "end": 6773,
+          "start": 6549,
+          "text": "it."
+        },
+        {
+          "end": 7077,
+          "start": 6784,
+          "text": "Your"
+        },
+        {
+          "end": 7531,
+          "start": 7091,
+          "text": "immune"
+        },
+        {
+          "end": 7985,
+          "start": 7545,
+          "text": "system"
+        },
+        {
+          "end": 8365,
+          "start": 7999,
+          "text": "spots"
+        },
+        {
+          "end": 8672,
+          "start": 8379,
+          "text": "that"
+        },
+        {
+          "end": 9052,
+          "start": 8686,
+          "text": "piece"
+        },
+        {
+          "end": 9286,
+          "start": 9066,
+          "text": "and"
+        },
+        {
+          "end": 9666,
+          "start": 9300,
+          "text": "makes"
+        },
+        {
+          "end": 10413,
+          "start": 9680,
+          "text": "antibodies"
+        },
+        {
+          "end": 10573,
+          "start": 10427,
+          "text": "to"
+        },
+        {
+          "end": 10953,
+          "start": 10587,
+          "text": "fight"
+        },
+        {
+          "end": 11187,
+          "start": 10967,
+          "text": "it."
+        },
+        {
+          "end": 11429,
+          "start": 11200,
+          "text": "And"
+        },
+        {
+          "end": 11520,
+          "start": 11444,
+          "text": "I"
+        },
+        {
+          "end": 11917,
+          "start": 11535,
+          "text": "think"
+        },
+        {
+          "end": 12161,
+          "start": 11932,
+          "text": "the"
+        },
+        {
+          "end": 12711,
+          "start": 12176,
+          "text": "vaccine"
+        },
+        {
+          "end": 13031,
+          "start": 12726,
+          "text": "also"
+        },
+        {
+          "end": 13428,
+          "start": 13046,
+          "text": "kills"
+        },
+        {
+          "end": 13672,
+          "start": 13443,
+          "text": "any"
+        },
+        {
+          "end": 14069,
+          "start": 13687,
+          "text": "germs"
+        },
+        {
+          "end": 14389,
+          "start": 14084,
+          "text": "that"
+        },
+        {
+          "end": 14633,
+          "start": 14404,
+          "text": "are"
+        },
+        {
+          "end": 15183,
+          "start": 14648,
+          "text": "already"
+        },
+        {
+          "end": 15350,
+          "start": 15198,
+          "text": "in"
+        },
+        {
+          "end": 15670,
+          "start": 15365,
+          "text": "you."
+        },
+        {
+          "end": 16034,
+          "start": 15680,
+          "text": "Kind"
+        },
+        {
+          "end": 16228,
+          "start": 16051,
+          "text": "of"
+        },
+        {
+          "end": 16599,
+          "start": 16245,
+          "text": "like"
+        },
+        {
+          "end": 16793,
+          "start": 16616,
+          "text": "an"
+        },
+        {
+          "end": 17786,
+          "start": 16810,
+          "text": "antibiotic."
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "words": [
+        {
+          "end": 800,
+          "start": 0,
+          "text": "Right."
+        },
+        {
+          "end": 1474,
+          "start": 800,
+          "text": "After"
+        },
+        {
+          "end": 2174,
+          "start": 1500,
+          "text": "that?"
+        },
+        {
+          "end": 2446,
+          "start": 2176,
+          "text": "Some"
+        },
+        {
+          "end": 2864,
+          "start": 2459,
+          "text": "memory"
+        },
+        {
+          "end": 3214,
+          "start": 2877,
+          "text": "cells"
+        },
+        {
+          "end": 3497,
+          "start": 3227,
+          "text": "stay"
+        },
+        {
+          "end": 3915,
+          "start": 3510,
+          "text": "behind"
+        },
+        {
+          "end": 4130,
+          "start": 3928,
+          "text": "and"
+        },
+        {
+          "end": 4683,
+          "start": 4143,
+          "text": "remember"
+        },
+        {
+          "end": 4966,
+          "start": 4696,
+          "text": "what"
+        },
+        {
+          "end": 5181,
+          "start": 4979,
+          "text": "the"
+        },
+        {
+          "end": 5464,
+          "start": 5194,
+          "text": "germ"
+        },
+        {
+          "end": 5814,
+          "start": 5477,
+          "text": "looks"
+        },
+        {
+          "end": 6164,
+          "start": 5827,
+          "text": "like."
+        },
+        {
+          "end": 6361,
+          "start": 6176,
+          "text": "So"
+        },
+        {
+          "end": 6564,
+          "start": 6379,
+          "text": "if"
+        },
+        {
+          "end": 6859,
+          "start": 6582,
+          "text": "the"
+        },
+        {
+          "end": 7247,
+          "start": 6877,
+          "text": "real"
+        },
+        {
+          "end": 7635,
+          "start": 7265,
+          "text": "germ"
+        },
+        {
+          "end": 8023,
+          "start": 7653,
+          "text": "ever"
+        },
+        {
+          "end": 8504,
+          "start": 8041,
+          "text": "turns"
+        },
+        {
+          "end": 8985,
+          "start": 8522,
+          "text": "up..."
+        },
+        {
+          "end": 9278,
+          "start": 8992,
+          "text": "your"
+        },
+        {
+          "end": 9578,
+          "start": 9292,
+          "text": "body"
+        },
+        {
+          "end": 10021,
+          "start": 9592,
+          "text": "reacts"
+        },
+        {
+          "end": 10321,
+          "start": 10035,
+          "text": "much"
+        },
+        {
+          "end": 10764,
+          "start": 10335,
+          "text": "faster"
+        },
+        {
+          "end": 10992,
+          "start": 10778,
+          "text": "and"
+        },
+        {
+          "end": 11363,
+          "start": 11006,
+          "text": "beats"
+        },
+        {
+          "end": 11520,
+          "start": 11377,
+          "text": "it"
+        },
+        {
+          "end": 11963,
+          "start": 11534,
+          "text": "before"
+        },
+        {
+          "end": 12191,
+          "start": 11977,
+          "text": "you"
+        },
+        {
+          "end": 12491,
+          "start": 12205,
+          "text": "feel"
+        },
+        {
+          "end": 12791,
+          "start": 12505,
+          "text": "ill."
+        },
+        {
+          "end": 13014,
+          "start": 12800,
+          "text": "And"
+        },
+        {
+          "end": 13313,
+          "start": 13028,
+          "text": "when"
+        },
+        {
+          "end": 13755,
+          "start": 13327,
+          "text": "enough"
+        },
+        {
+          "end": 14197,
+          "start": 13769,
+          "text": "people"
+        },
+        {
+          "end": 14425,
+          "start": 14211,
+          "text": "are"
+        },
+        {
+          "end": 15223,
+          "start": 14439,
+          "text": "vaccinated,"
+        },
+        {
+          "end": 15451,
+          "start": 15237,
+          "text": "the"
+        },
+        {
+          "end": 15750,
+          "start": 15465,
+          "text": "germ"
+        },
+        {
+          "end": 16120,
+          "start": 15764,
+          "text": "can't"
+        },
+        {
+          "end": 16562,
+          "start": 16134,
+          "text": "spread"
+        },
+        {
+          "end": 17075,
+          "start": 16576,
+          "text": "easily,"
+        },
+        {
+          "end": 17445,
+          "start": 17089,
+          "text": "which"
+        },
+        {
+          "end": 18029,
+          "start": 17459,
+          "text": "protects"
+        },
+        {
+          "end": 18471,
+          "start": 18043,
+          "text": "people"
+        },
+        {
+          "end": 18699,
+          "start": 18485,
+          "text": "who"
+        },
+        {
+          "end": 19069,
+          "start": 18713,
+          "text": "can't"
+        },
+        {
+          "end": 19368,
+          "start": 19083,
+          "text": "have"
+        },
+        {
+          "end": 19596,
+          "start": 19382,
+          "text": "the"
+        },
+        {
+          "end": 20180,
+          "start": 19610,
+          "text": "vaccine."
+        }
+      ]
+    }
+  ],
+  "built": {
+    "notes": "Why testing yourself beats re-reading\n\nForgetting is fastest right after learning. Hermann Ebbinghaus measured this on himself in the 1880s: most of what is lost goes within the first day or two, and after that the loss slows down. The shape is known as the forgetting curve.\n\nRe-reading feels effective because the text becomes familiar, and familiar text is easy to read. But finding a page easy to read is not the same as being able to recall the idea with the page closed. This false sense of knowing is called an illusion of competence.\n\nPulling an idea out of memory strengthens it more than reading it again. This is the testing effect, also called retrieval practice. In experiments, students who read a passage and then tried to recall it remembered more a week later than students who spent the same time re-reading it.\n\nSpacing matters as well. The same number of reviews works better spread over several days than packed into one sitting. One explanation is that a spaced review comes after some forgetting, so recalling the idea takes more effort, and that effort makes the memory last longer.\n\nExplaining an idea in your own words is a demanding kind of retrieval. You cannot lean on the wording of the page, so gaps in understanding show up as the places where your explanation stops making sense.",
+    "sheet": {
+      "attempts": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "ms": 1793,
+          "quota": {
+            "requestsLeft": 97,
+            "requestsLimit": 100,
+            "requestsResetIn": "43m12s",
+            "tokensLeft": 5038,
+            "tokensLimit": 8000,
+            "tokensResetIn": "22.215s"
+          },
+          "result": "ok",
+          "status": 200
+        }
+      ],
+      "connected": true,
+      "finished": {
+        "dropped": 0,
+        "ok": true,
+        "rubric": {
+          "blurb": "Made from pasted notes.",
+          "concepts": [
+            {
+              "detail": "Memory loss is steepest immediately after learning, with most of the forgotten material disappearing within the first day or two, then the rate of loss slows, forming the classic forgetting curve.",
+              "id": "i1",
+              "label": "Forgetting curve after learning",
+              "signals": [
+                "forgetting",
+                "curve",
+                "day",
+                "loss",
+                "ebbinghaus"
+              ],
+              "source": "Forgetting is fastest right after learning. Hermann Ebbinghaus measured this on himself in the 1880s: most of what is lost goes within the first day or two, and after that the loss slows down. The shape is known as the forgetting curve"
+            },
+            {
+              "detail": "Re-reading creates a feeling of familiarity that makes the text seem easy, but this familiarity does not translate into the ability to recall the ideas when the page is closed; this false sense is called the illusion of competence.",
+              "id": "i2",
+              "label": "Illusion of competence from re-reading",
+              "signals": [
+                "re-reading",
+                "familiar",
+                "recall",
+                "illusion",
+                "competence"
+              ],
+              "source": "Re-reading feels effective because the text becomes familiar, and familiar text is easy to read. But finding a page easy to read is not the same as being able to recall the idea with the page closed. This false sense of knowing is called an illusion of competence"
+            },
+            {
+              "detail": "Actively retrieving an idea from memory (testing) reinforces the memory more than passive rereading; experiments show that students who recalled a passage remembered it better a week later than those who only reread.",
+              "id": "i3",
+              "label": "Testing effect strengthens memory",
+              "signals": [
+                "testing",
+                "retrieval",
+                "recall",
+                "memory",
+                "practice"
+              ],
+              "source": "Pulling an idea out of memory strengthens it more than reading it again. This is the testing effect, also called retrieval practice. In experiments, students who read a passage and then tried to recall it remembered more a week later than students who spent the same time re-reading it"
+            },
+            {
+              "detail": "Distributing the same number of reviews over several days (spacing) yields better retention than cramming them into one session because the spaced review occurs after some forgetting, making retrieval effortful and thus more durable.",
+              "id": "i4",
+              "label": "Spacing improves retention",
+              "signals": [
+                "spacing",
+                "spaced",
+                "days",
+                "effort",
+                "review"
+              ],
+              "source": "Spacing matters as well. The same number of reviews works better spread over several days than packed into one sitting. One explanation is that a spaced review comes after some forgetting, so recalling the idea takes more effort, and that effort makes the memory last longer"
+            },
+            {
+              "detail": "When you explain an idea using your own wording, you cannot rely on the original text; any missing understanding becomes apparent as points where your explanation breaks down.",
+              "id": "i5",
+              "label": "Explain in own words reveals gaps",
+              "signals": [
+                "explaining",
+                "own words",
+                "retrieval",
+                "gaps",
+                "understanding"
+              ],
+              "source": "Explaining an idea in your own words is a demanding kind of retrieval. You cannot lean on the wording of the page, so gaps in understanding show up as the places where your explanation stops making sense"
+            }
+          ],
+          "misconceptions": [
+            {
+              "detail": "The common belief that simply rereading material leads to better learning than actively testing oneself, despite evidence that retrieval practice is superior.",
+              "id": "m1",
+              "label": "Re-reading beats testing"
+            },
+            {
+              "detail": "The misconception that the total amount of study time matters but the distribution (spacing) does not affect memory retention.",
+              "id": "m2",
+              "label": "Spacing irrelevant"
+            }
+          ],
+          "origin": "notes",
+          "prompt": "Can you explain why testing yourself is more effective than simply re-reading material?",
+          "slug": "custom",
+          "title": "Why self-testing beats re-reading"
+        }
+      },
+      "model": "openai/gpt-oss-120b",
+      "problem": "",
+      "proposed": 5
+    }
+  }
+}

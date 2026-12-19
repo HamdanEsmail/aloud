@@ -15,6 +15,10 @@ dist-ssr
 # Test recordings and other scratch files
 tmp/
 
+# The rendered demo video and its test pictures. The video is made from the
+# code in video/ with `node video/render.mjs`.
+video/out/
+
 # Settings that only make sense on one person's computer
 .claude/launch.json
 .claude/settings.local.json
