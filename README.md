@@ -6,11 +6,11 @@
 
 Reading your notes twice feels like knowing them. Explaining them with the page closed is how you find out. Aloud is that test: it asks you a question, you answer out loud, and it marks you the way a teacher with a red pen would. Every tick points at the exact words that earned it.
 
-Built in week 1 of [Build Break](https://buildbreak.sh), on [Convex](https://convex.dev) and [AssemblyAI](https://www.assemblyai.com). The build log is [hackathon.md](hackathon.md).
+Built in week 1 of [Build Break](https://buildbreak.sh), on [Convex](https://convex.dev), [AssemblyAI](https://www.assemblyai.com), [Firecrawl](https://firecrawl.dev) and [Sentry](https://sentry.io). The build log is [hackathon.md](hackathon.md).
 
 ## What you do
 
-1. **Bring something to be tested on.** Paste your notes, name a topic, or grab one of three sample exams.
+1. **Bring something to be tested on.** Paste your notes, paste a link to a web page, name a topic, or grab one of three sample exams.
 2. **Read the list.** A card beside your answer lists the three to six ideas a full explanation would cover. You see their names, not the answers.
 3. **Answer out loud,** or by typing. Your words appear on the page as you speak, and an idea on the list turns yellow as soon as it comes up.
 4. **Get marked.** The examiner reads the whole answer. An idea you explained gets a green highlight and a red tick on the exact words that earned it. A mistake gets a pink highlight and a cross. Then the examiner asks about what's still missing. You get up to three answers of two minutes each.
@@ -30,6 +30,8 @@ Anyone with the link to an exam in progress can watch it live, word by word. The
 Paste between 200 and 8,000 characters of notes and the examiner writes the exam: a title, a first question and the list of ideas to listen for.
 
 Every idea on that list has to point at a passage of your notes, and the code checks that the passage is really there. An idea with no passage is dropped, and if fewer than three are left, no exam is made. So an exam can't test you on something your notes don't say, and the receipt shows you the passage for anything you missed.
+
+**Or paste a link.** Put a web address in the notes box and Aloud reads the page for you, through [Firecrawl](https://firecrawl.dev), then writes the exam from its text under the same rule: every idea has to point at a passage the code finds on that page. Menus and lists of links are left out. A long page keeps only its first part, about three pages of text, and the exam says so. The exam page and the receipt name the page and link to it. Aloud reads up to 30 pages a day, shared by everyone, which keeps it inside Firecrawl's free plan.
 
 You can also name a topic with no notes. The receipt then says plainly that the list wasn't checked against any source.
 
@@ -93,11 +95,15 @@ If your device is set to reduce motion, pen strokes and marks appear at once and
 
 ![How the parts talk to each other. Your browser sends microphone audio to AssemblyAI and gets your words back. It sends words and answers to Convex and gets live updates back. Convex sends the marking sheet and your answers to the examiner models on Groq and gets verdicts back, each with a quote. Convex also sends live updates to anyone watching with the link.](docs/how-it-fits.svg)
 
+Two parts aren't in the drawing: Firecrawl, which Convex asks for a page's text when you paste a link, and Sentry, which your browser sends a report to when the page breaks.
+
 | Part | What it does here |
 | --- | --- |
 | [Convex](https://convex.dev) | The database, the server functions and the live sync. Every screen subscribes to the exam, so someone watching sees each word and each verdict as it happens, with no refresh button and no polling. Convex's rate limiter component caps what the free demo spends: 240 answers marked and 40 exams written a day, across all visitors. Its static-hosting component serves the site itself, so there is no separate web host. |
 | [AssemblyAI](https://www.assemblyai.com) | Streaming speech-to-text. The browser sends audio straight to AssemblyAI, using a one-minute token made by a Convex action. Aloud stores the words, never the audio. |
+| [Firecrawl](https://firecrawl.dev) | Reads a web page as clean text when a learner pastes a link instead of notes. A Convex action calls it ([convex/lib/link.ts](convex/lib/link.ts)), so its key stays on the server. The page's text goes to the examiner and is not stored. |
 | [Groq](https://groq.com) | Runs the open models that act as the examiner and write exams from notes. If a model is busy or fails, the next one in the list is tried. |
+| [Sentry](https://sentry.io) | Collects errors from visitors' browsers, so a break on a phone nobody here can see still gets noticed. It is downloaded after the page has drawn, and only if the backend holds an address to report to. Every report is cleaned in the browser before it leaves ([src/lib/scrub.ts](src/lib/scrub.ts)). |
 | React, Vite, Tailwind | The pages. |
 
 ### When you speak
@@ -114,6 +120,20 @@ If your device is set to reduce motion, pen strokes and marks appear at once and
 4. Every screen showing that exam is subscribed to it, so yours and any watcher's redraw the moment the marks are saved.
 5. If the examiner hasn't replied in time, a timer booked in step 1 marks the run as stalled, and you can ask again instead of watching a spinner.
 
+### When something breaks
+
+If the page hits an error nobody planned for, your browser sends a report to Sentry, so it can be fixed without anyone having to write in. A message meant for you, such as "that's every exam today's allowance covers", isn't an error and isn't reported.
+
+A report holds the error's message, where in the code it happened, which page you were on and which browser you use. Before it leaves your browser, code takes these out ([src/lib/scrub.ts](src/lib/scrub.ts), tested in [tests/reporting.test.ts](tests/reporting.test.ts)):
+
+- **What you did on the page.** No clicks, no key presses and no console lines, because any of them could hold your words.
+- **Who you are.** No name, no cookies, and Sentry is told not to record your IP address. Your time zone is left out too.
+- **The link to your exam.** A sitting's address is a key to it, so its id is replaced with `[id]`.
+- **Anything after a `?` or `#` in an address.** The one-minute pass for the transcriber travels there.
+- **What the backend said.** If a backend function failed, only its name and its request number are sent. The detail stays in Convex's own log.
+
+Aloud never attaches an answer, a transcript or notes to a report, and an error's message is cut to 300 characters. Reports cover the page only: a failure inside a backend function shows in Convex's log, not in Sentry.
+
 Where each mark goes, and what is on screen at each moment of a playback, is plain code with no browser in it ([src/lib/marks.ts](src/lib/marks.ts), [src/lib/playback.ts](src/lib/playback.ts)), so it is tested like the marking rules.
 
 ### Where things are
@@ -121,10 +141,10 @@ Where each mark goes, and what is on screen at each moment of a playback, is pla
 | Folder | What's in it |
 | --- | --- |
 | [convex](convex) | The backend: the tables ([schema.ts](convex/schema.ts)), exams, sittings, live words, the examiner run, voice passes and the daily allowance |
-| [convex/lib](convex/lib) | The rules as plain functions with no database in them: checking quotes, applying verdicts, the examiner's instructions, the model fallback |
+| [convex/lib](convex/lib) | The rules as plain functions with no database in them: checking quotes, applying verdicts, the examiner's instructions, the model fallback, reading a web page from a link |
 | [src](src) | The pages and their parts |
-| [src/lib](src/lib) | Where marks are drawn, playback timing, the microphone stream |
-| [tests](tests) | 139 tests |
+| [src/lib](src/lib) | Where marks are drawn, playback timing, the microphone stream, error reports and their cleaning |
+| [tests](tests) | 200 tests |
 | [scripts](scripts) | Checks that run against the real services with no browser, the accuracy test, and the recorder for the demo video |
 | [video](video) | The demo video, as code |
 | [docs/accuracy](docs/accuracy) | The accuracy test's results, answer by answer |
@@ -142,7 +162,7 @@ Learning by explaining something back is an old idea, and Aloud is not the first
 
 How the two differ:
 
-- **ReExplain does two things Aloud doesn't.** It reads a PDF, and it remembers what you have mastered across sessions. In Aloud you paste text, and each exam stands alone.
+- **ReExplain does two things Aloud doesn't.** It reads a PDF, and it remembers what you have mastered across sessions. In Aloud you paste text or a link to a web page, and each exam stands alone.
 - **Aloud does two things ReExplain's write-up lists as still to come:** voice in real time, and clearer reasons for each judgement. In Aloud your words appear as you speak and a second screen can watch. Every mark sits on a quote of your own words, and code checks that the quote is there.
 - **The roles are reversed.** In ReExplain you teach an AI learner. In Aloud an examiner marks you.
 
@@ -153,6 +173,7 @@ This compares what each one says it does. ReExplain's write-up was read, not its
 - **A person at a real microphone hasn't tried it yet.** Speech has been tested with recordings of a computer voice in place of the microphone: in a browser, from a script, and as a whole two-answer exam (the one in the demo video). A real voice is still untested.
 - **The free demo has a daily budget.** 240 marked answers and 40 written exams a day, shared by everyone. When it's spent, you're told when to come back.
 - **No accounts.** Your browser keeps a random key that proves an exam is yours. Clear your browser data and you can't carry on with that exam, though its link still opens.
+- **A link only works for a page anyone can open.** A page behind a login can't be read, and some sites refuse to be read at all. Then you're told to paste the text instead.
 - **English only,** for now.
 - **The examiner is still an AI model.** It can miss an explanation you gave. It missed none in the test above, but those answers were clean cases written for the test. What it can't do is credit you, or blame you, for words you never said: that check is code.
 - **Nobody outside the project has used it yet.** Whether it helps a real student study is still a guess.
@@ -161,9 +182,9 @@ This compares what each one says it does. ReExplain's write-up was read, not its
 
 Built for [Build Break](https://buildbreak.sh), week 1. [hackathon.md](hackathon.md) is the build log and [plans](plans) holds the plan.
 
-As of 19 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample or from pasted notes. A second screen sees the words and the marks live, and the receipt can be played back. The examiner has been measured against marks set in advance, and there is a demo video made by code. A test copy of the site is online, served by Convex from the development backend, and an exam has been started, answered by typing and marked from it. That copy was uploaded on 18 December and has not been uploaded again since. The public address goes here at launch.
+As of 19 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample, from pasted notes or from a pasted link. A second screen sees the words and the marks live, and the receipt can be played back. The examiner has been measured against marks set in advance, there is a demo video made by code, and page errors are reported to Sentry. A test copy of the site is online, served by Convex from the development backend, and an exam has been started, answered by typing and marked from it. That copy was uploaded on 18 December and has not been uploaded again since, so it has neither links nor error reports yet. The public address goes here at launch.
 
-Next on the list: the launch, pasting a link instead of notes, error reporting, and a real voice at a real microphone. The order and the details are in [the plan](plans/pending/aloud-week-1.md).
+Next on the list: a real voice at a real microphone, then the launch. The order and the details are in [the plan](plans/pending/aloud-week-1.md).
 
 ## Run it yourself
 
@@ -176,7 +197,7 @@ npm install
 npm run dev
 ```
 
-The first run signs you in to Convex and creates your own backend, then opens the site. To switch on the two services, add `GROQ_API_KEY` and `ASSEMBLYAI_API_KEY` in the Convex dashboard, under Settings, then Environment Variables. Without them the app still runs: answers are typed, and the examiner says it isn't connected.
+The first run signs you in to Convex and creates your own backend, then opens the site. To switch on the two main services, add `GROQ_API_KEY` and `ASSEMBLYAI_API_KEY` in the Convex dashboard, under Settings, then Environment Variables. Without them the app still runs: answers are typed, and the examiner says it isn't connected. Two more are optional: `FIRECRAWL_API_KEY` for exams from a link, and `SENTRY_DSN` for error reports.
 
 Checks:
 
@@ -186,7 +207,7 @@ npm run lint
 node --env-file=.env.local scripts/smoke.mjs
 ```
 
-The first runs 139 tests: the marking rules, the code that places each mark, the scoring of the accuracy test, and whole exams against a fake AI reply. The second type-checks and lints. The third runs an exam against your real backend, with no browser or microphone.
+The first runs 200 tests: the marking rules, the code that places each mark, the scoring of the accuracy test, turning a web page into notes, the cleaning of error reports, and whole exams against faked replies from the AI and from Firecrawl. The second type-checks and lints. The third runs an exam against your real backend, with no browser or microphone.
 
 More checks talk to the real services, once the keys are set:
 
@@ -195,11 +216,12 @@ npx convex run probe:examiner
 npx convex run probe:tricks
 npx convex run probe:build
 npx convex run probe:example
+npx convex run probe:link '{"url":"https://en.wikipedia.org/wiki/Testing_effect"}'
 powershell -File scripts/make-test-voice.ps1
 node --env-file=.env.local scripts/speech-probe.mjs --judge
 ```
 
-The first asks each examiner model the same scripted question and shows how each one did. The second plays the trick answers. The third writes an exam from the example notes and shows its whole marking sheet. The fourth records the example shown on the home page. The last two make a spoken test recording with the Windows voice, stream it to the transcriber the way a browser would, and hand the words to the examiner.
+The first asks each examiner model the same scripted question and shows how each one did. The second plays the trick answers. The third writes an exam from the example notes and shows its whole marking sheet. The fourth records the example shown on the home page. The fifth reads one web page through Firecrawl and shows the exam it would make from it, saving nothing. The last two make a spoken test recording with the Windows voice, stream it to the transcriber the way a browser would, and hand the words to the examiner.
 
 The accuracy test, with `npm run dev` running in another window:
 

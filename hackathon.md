@@ -2,23 +2,25 @@
 
 - **Project:** Aloud
 - **Event:** Build Break
-- **What it does:** An oral exam for whatever you are studying: you pick a sample or paste your notes, explain the topic by voice or by typing, and an AI examiner marks each idea on a word-for-word quote from what you said. The receipt shows your words with the marks on them.
+- **What it does:** An oral exam for whatever you are studying: you pick a sample, paste your notes or paste a link to a web page, explain the topic by voice or by typing, and an AI examiner marks each idea on a word-for-word quote from what you said. The receipt shows your words with the marks on them.
 - **Live app:** not deployed
 - **Repo:** https://github.com/HamdanEsmail/aloud
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
-- **Partner stack:** convex, assemblyai
+- **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, realtime queries, registered component
 - **Auth:** none
 - **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (on Groq, tried in that order; they mark answers and write exams from notes); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-19T07:27:59Z
+- **Last updated:** 2026-12-19T11:48:18Z
 
 ## Partner evidence
 
 - **Convex:** schema, queries, mutations, actions, scheduled examiner runs, live subscriptions, and two components: static hosting, and the rate limiter that caps the daily AI allowance (`convex/schema.ts`, `convex/sessions.ts`, `convex/exams.ts`, `convex/live.ts`, `convex/judge.ts`, `convex/usage.ts`, `convex/convex.config.ts`, `src/pages/SessionPage.tsx`)
+- **Firecrawl:** reads a pasted web address as text, so an exam can be written from the page. A Convex action calls Firecrawl's scrape API with a key held in the backend, and only when that key is set (`convex/lib/link.ts`, `convex/exams.ts`, `convex/convex.config.ts`). Run against the live service from the dev deployment (`convex/probe.ts`).
 - **AssemblyAI:** streaming speech-to-text. A Convex action makes a one-minute token and the browser streams microphone audio to the realtime API (`convex/voice.ts`, `src/lib/voice.ts`, `public/pcm-worklet.js`). Run against the live service with a test recording (`scripts/speech-probe.mjs`).
+- **Sentry:** error reports from visitors' browsers. The page loads `@sentry/react` only when the backend holds an address to report to (`SENTRY_DSN`), and cleans every report before it is sent (`src/lib/sentry.ts`, `src/lib/reporting.ts`, `src/lib/scrub.ts`, `convex/reporting.ts`, `src/main.tsx`). A test error sent from the dev page was accepted by the live service.
 
 ## Log
 
@@ -103,3 +105,21 @@ own parts and photographed frame by frame (`video/`). It is not a screen
 recording, and its last card says so. The README now names ReExplain, the
 closest earlier app, and says how the two differ. 139 tests pass. The launch on
 a production backend is still to come.
+
+### 2026-12-19 - fd435c1
+A learner can now paste a link instead of notes. A Convex action asks Firecrawl
+for the page as text, and the exam is written from it under the same rule as
+notes: every idea must point at a passage the code finds on the page
+(`convex/lib/link.ts`, `convex/exams.ts`, `src/pages/Home.tsx`). Private and
+numbered addresses are refused, menus and lists of links are left out, and
+reading pages has its own cap of 30 a day (`convex/usage.ts`). Run against the
+live service on the dev deployment: Wikipedia pages became exams, and one was
+sat in a browser through to a marked receipt.
+Page errors now go to Sentry, which is loaded only when the backend holds an
+address to report to (`convex/reporting.ts`, `src/lib/reporting.ts`). Each
+report is cleaned in the browser first: no clicks or console lines, nothing
+that says who the visitor is, no exam link, nothing after `?` in an address,
+and for a failed backend call only the function's name and request id
+(`src/lib/scrub.ts`). A test error was accepted by Sentry. 200 tests pass. Not
+yet tried: a person at a real microphone. The launch on a production backend is
+still to come.
