@@ -6,7 +6,7 @@
 
 Reading your notes twice feels like knowing them. Explaining them with the page closed is how you find out. Aloud is that test: it asks you a question, you answer out loud, and it marks you the way a teacher with a red pen would. Every tick points at the exact words that earned it.
 
-[Download the 91-second demo video](https://github.com/HamdanEsmail/aloud/raw/main/docs/aloud-demo.mp4) (3 MB) · [Build log](hackathon.md) · [The plan](plans/pending/aloud-week-1.md)
+**[Try it live](https://ardent-warbler-386.convex.site)** · [Download the 91-second demo video](https://github.com/HamdanEsmail/aloud/raw/main/docs/aloud-demo.mp4) (3 MB) · [Build log](hackathon.md) · [The plan](plans/pending/aloud-week-1.md)
 
 Built in week 1 of [Build Break](https://buildbreak.sh), on [Convex](https://convex.dev), [AssemblyAI](https://www.assemblyai.com), [Firecrawl](https://firecrawl.dev) and [Sentry](https://sentry.io).
 
@@ -212,9 +212,9 @@ This compares what each one says it does. ReExplain's write-up was read, not its
 
 Built for [Build Break](https://buildbreak.sh), week 1. [hackathon.md](hackathon.md) is the build log and [plans](plans) holds the plan.
 
-As of 19 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample, from pasted notes or from a pasted link. A second screen sees the words and the marks live, and the receipt can be played back. The examiner has been measured against marks set in advance, there is a demo video made by code, and page errors are reported to Sentry. A test copy of the site is online, served by Convex from the development backend. It was uploaded again on 19 December and matches the code here: on it, an exam was written from a pasted link, a typed answer was marked, and a test error reached Sentry. The public address goes here at launch.
+As of 19 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample, from pasted notes or from a pasted link. A second screen sees the words and the marks live, and the receipt can be played back. The examiner has been measured against marks set in advance, there is a demo video made by code, and page errors are reported to Sentry. It has been live at [ardent-warbler-386.convex.site](https://ardent-warbler-386.convex.site) since 19 December, served by Convex from the production backend. Checked there that day: an exam was written from a pasted link and a typed answer was marked on it, a recording played in place of a microphone came back word for word and was marked, a second screen watched that sitting, and a test error reached Sentry.
 
-Next on the list: a real voice at a real microphone, then the launch. The order and the details are in [the plan](plans/pending/aloud-week-1.md).
+Next on the list: a real voice at a real microphone, then the Build Break submission. The order and the details are in [the plan](plans/pending/aloud-week-1.md).
 
 ## Run it yourself
 

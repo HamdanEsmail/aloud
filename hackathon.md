@@ -3,24 +3,24 @@
 - **Project:** Aloud
 - **Event:** Build Break
 - **What it does:** An oral exam for whatever you are studying: you pick a sample, paste your notes or paste a link to a web page, explain the topic by voice or by typing, and an AI examiner marks each idea on a word-for-word quote from what you said. The receipt shows your words with the marks on them.
-- **Live app:** not deployed
+- **Live app:** https://ardent-warbler-386.convex.site
 - **Repo:** https://github.com/HamdanEsmail/aloud
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://ardent-warbler-386.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, realtime queries, registered component
 - **Auth:** none
 - **AI models:** openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (on Groq, tried in that order; they mark answers and write exams from notes); assemblyai-stt-3-7-realtime-agent (speech-to-text)
 - **Started:** 2026-12-18T15:08:54Z
-- **Last updated:** 2026-12-19T11:48:18Z
+- **Last updated:** 2026-12-19T12:20:29Z
 
 ## Partner evidence
 
 - **Convex:** schema, queries, mutations, actions, scheduled examiner runs, live subscriptions, and two components: static hosting, and the rate limiter that caps the daily AI allowance (`convex/schema.ts`, `convex/sessions.ts`, `convex/exams.ts`, `convex/live.ts`, `convex/judge.ts`, `convex/usage.ts`, `convex/convex.config.ts`, `src/pages/SessionPage.tsx`)
-- **Firecrawl:** reads a pasted web address as text, so an exam can be written from the page. A Convex action calls Firecrawl's scrape API with a key held in the backend, and only when that key is set (`convex/lib/link.ts`, `convex/exams.ts`, `convex/convex.config.ts`). Run against the live service from the dev deployment (`convex/probe.ts`).
-- **AssemblyAI:** streaming speech-to-text. A Convex action makes a one-minute token and the browser streams microphone audio to the realtime API (`convex/voice.ts`, `src/lib/voice.ts`, `public/pcm-worklet.js`). Run against the live service with a test recording (`scripts/speech-probe.mjs`).
-- **Sentry:** error reports from visitors' browsers. The page loads `@sentry/react` only when the backend holds an address to report to (`SENTRY_DSN`), and cleans every report before it is sent (`src/lib/sentry.ts`, `src/lib/reporting.ts`, `src/lib/scrub.ts`, `convex/reporting.ts`, `src/main.tsx`). A test error sent from the dev page was accepted by the live service.
+- **Firecrawl:** reads a pasted web address as text, so an exam can be written from the page. A Convex action calls Firecrawl's scrape API with a key held in the backend, and only when that key is set (`convex/lib/link.ts`, `convex/exams.ts`, `convex/convex.config.ts`). Run against the live service from the dev and the production deployment (`convex/probe.ts`).
+- **AssemblyAI:** streaming speech-to-text. A Convex action makes a one-minute token and the browser streams microphone audio to the realtime API (`convex/voice.ts`, `src/lib/voice.ts`, `public/pcm-worklet.js`). Run against the live service with a test recording, through the dev and the production deployment (`scripts/speech-probe.mjs`).
+- **Sentry:** error reports from visitors' browsers. The page loads `@sentry/react` only when the backend holds an address to report to (`SENTRY_DSN`), and cleans every report before it is sent (`src/lib/sentry.ts`, `src/lib/reporting.ts`, `src/lib/scrub.ts`, `convex/reporting.ts`, `src/main.tsx`). Test errors sent from the dev page and from the live site were accepted by the live service.
 
 ## Log
 
@@ -123,3 +123,17 @@ and for a failed backend call only the function's name and request id
 (`src/lib/scrub.ts`). A test error was accepted by Sentry. 200 tests pass. Not
 yet tried: a person at a real microphone. The launch on a production backend is
 still to come.
+
+### 2026-12-19 - f7b139c
+Aloud is live. The production backend got its functions with `convex deploy`,
+and the site's files were uploaded to it with Convex's static-hosting component
+(`static-hosting deploy`, `convex/convex.config.ts`). Checked at the live
+address the same day: a pasted Wikipedia link became an exam and a typed answer
+was marked on it, a recording played in place of a microphone came back word
+for word through AssemblyAI and was marked (`scripts/speech-probe.mjs`), a
+second screen watched that sitting, and a test error reached Sentry. The first
+try failed: the four keys had been copied to production with a stray character
+on the end, so every call that needed one failed until they were stored again.
+The README now opens with a moving preview cut from the demo video, and the
+video's last card shows the live address (`docs/`, `video/timeline.ts`). Not
+yet tried: a person at a real microphone.
