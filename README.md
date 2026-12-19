@@ -182,7 +182,7 @@ This compares what each one says it does. ReExplain's write-up was read, not its
 
 Built for [Build Break](https://buildbreak.sh), week 1. [hackathon.md](hackathon.md) is the build log and [plans](plans) holds the plan.
 
-As of 19 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample, from pasted notes or from a pasted link. A second screen sees the words and the marks live, and the receipt can be played back. The examiner has been measured against marks set in advance, there is a demo video made by code, and page errors are reported to Sentry. A test copy of the site is online, served by Convex from the development backend, and an exam has been started, answered by typing and marked from it. That copy was uploaded on 18 December and has not been uploaded again since, so it has neither links nor error reports yet. The public address goes here at launch.
+As of 19 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample, from pasted notes or from a pasted link. A second screen sees the words and the marks live, and the receipt can be played back. The examiner has been measured against marks set in advance, there is a demo video made by code, and page errors are reported to Sentry. A test copy of the site is online, served by Convex from the development backend. It was uploaded again on 19 December and matches the code here: on it, an exam was written from a pasted link, a typed answer was marked, and a test error reached Sentry. The public address goes here at launch.
 
 Next on the list: a real voice at a real microphone, then the launch. The order and the details are in [the plan](plans/pending/aloud-week-1.md).
 
