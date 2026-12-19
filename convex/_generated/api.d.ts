@@ -8,9 +8,12 @@
  * @module
  */
 
+import type * as accuracy from "../accuracy.js";
 import type * as exams from "../exams.js";
 import type * as health from "../health.js";
 import type * as judge from "../judge.js";
+import type * as lib_accuracy from "../lib/accuracy.js";
+import type * as lib_accuracySet from "../lib/accuracySet.js";
 import type * as lib_builder from "../lib/builder.js";
 import type * as lib_exampleNotes from "../lib/exampleNotes.js";
 import type * as lib_judging from "../lib/judging.js";
@@ -36,9 +39,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  accuracy: typeof accuracy;
   exams: typeof exams;
   health: typeof health;
   judge: typeof judge;
+  "lib/accuracy": typeof lib_accuracy;
+  "lib/accuracySet": typeof lib_accuracySet;
   "lib/builder": typeof lib_builder;
   "lib/exampleNotes": typeof lib_exampleNotes;
   "lib/judging": typeof lib_judging;
