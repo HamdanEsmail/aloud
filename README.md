@@ -6,7 +6,7 @@
 
 Reading your notes twice feels like knowing them. Explaining them with the page closed is how you find out. Aloud is that test: it asks you a question, you answer out loud, and it marks you the way a teacher with a red pen would. Every tick points at the exact words that earned it.
 
-**[Watch the 91-second demo](docs/aloud-demo.mp4)** · [Build log](hackathon.md) · [The plan](plans/pending/aloud-week-1.md)
+[Download the 91-second demo video](https://github.com/HamdanEsmail/aloud/raw/main/docs/aloud-demo.mp4) (3 MB) · [Build log](hackathon.md) · [The plan](plans/pending/aloud-week-1.md)
 
 Built in week 1 of [Build Break](https://buildbreak.sh), on [Convex](https://convex.dev), [AssemblyAI](https://www.assemblyai.com), [Firecrawl](https://firecrawl.dev) and [Sentry](https://sentry.io).
 
@@ -63,6 +63,8 @@ You can also name a topic with no notes. The receipt then says plainly that the 
 ## Why the receipt can be trusted
 
 An AI that grades you can also make things up. Aloud doesn't take its word for it.
+
+![Thirteen seconds from the demo video. Under the headline "Can an AI examiner just make things up?", a real quote from the learner's answer is found word for word and gets a tick. A second quote, made up to show the rule, is not found and is thrown out. Then three sticky notes show answers written to cheat, such as an order to mark everything as explained, each stamped "no ticks".](docs/trust.gif)
 
 - The examiner must back every verdict with a quote of at least four words.
 - The backend then looks for that quote, word for word, in what you actually said. If it isn't there, the verdict is thrown out, and the receipt says how many were.
@@ -178,9 +180,9 @@ Where each mark goes, and what is on screen at each moment of a playback, is pla
 
 ## The demo video
 
-[A 91-second video](docs/aloud-demo.mp4) walks through one exam, with captions and no sound. It is made by code in [video](video), not filmed: a page there replays one real spoken exam, sat on 19 December 2026 with a computer voice, using the app's own parts, and a script photographs that page thirty times for every second of video. It is not a screen recording, and its last card says so.
+A 91-second video walks through one exam, with captions and no sound ([download it](https://github.com/HamdanEsmail/aloud/raw/main/docs/aloud-demo.mp4), 3 MB). It is made by code in [video](video), not filmed: a page there replays one real spoken exam, sat on 19 December 2026 with a computer voice, using the app's own parts, and a script photographs that page thirty times for every second of video. It is not a screen recording, and its last card says so.
 
-The moving picture at the top of this page is 20 seconds cut from it. The copy kept here is a smaller one, 1280 pixels wide. The script makes the full-size one.
+The two moving pictures on this page are cut from it: 20 seconds of the exam at the top, and 13 seconds of the quote check further down. GitHub doesn't play a video kept in a repository, which is why the link above downloads it. The copy kept here is a smaller one, 1280 pixels wide. The script makes the full-size one.
 
 [video/README.md](video/README.md) lists what in it is real, what is redrawn, and how to make it again.
 

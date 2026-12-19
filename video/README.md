@@ -11,6 +11,7 @@ Two small copies made from that file are kept in `docs/`, for the main README:
 
 - `docs/aloud-demo.mp4`, the whole video at 1280 by 720
 - `docs/demo.gif`, 20 seconds of the exam scene, 800 pixels wide, ten pictures a second
+- `docs/trust.gif`, 13 seconds of the scene where a made-up quote is thrown out, made the same way from `-ss 60.1 -t 12.9`
 
 They are cut with the `ffmpeg` that `npm install` puts in this folder, at `node_modules/ffmpeg-static/`:
 
