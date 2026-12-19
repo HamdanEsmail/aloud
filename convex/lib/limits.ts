@@ -49,5 +49,11 @@ export const JUDGEMENTS_PER_DAY = 240;
 /** Exams the examiner will write from notes or a topic in a day, across everyone. */
 export const BUILDS_PER_DAY = 40;
 
+/**
+ * Web pages read in a day, across everyone. Firecrawl's free plan reads
+ * 1,000 pages a month for the whole app, and this keeps each day inside that.
+ */
+export const LINKS_PER_DAY = 30;
+
 /** How many past exams the home page lists for one browser. */
 export const MAX_HISTORY = 30;

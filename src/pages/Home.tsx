@@ -19,6 +19,7 @@ import {
   MIN_NOTES_CHARS,
   MIN_TOPIC_CHARS,
 } from "../../convex/lib/limits";
+import { checkLink, isLink } from "../../convex/lib/link";
 import { Play, Spinner } from "../components/Icons";
 import { Link } from "../components/Link";
 import { Paper, Score } from "../components/Paper";
@@ -276,8 +277,11 @@ function Maker() {
   const [error, setError] = useState<string | null>(null);
 
   const length = notes.trim().length;
-  const ready =
-    from === "notes"
+  // A box holding nothing but one web address is a link: the page gets read instead.
+  const link = from === "notes" && isLink(notes) ? checkLink(notes) : null;
+  const ready = link
+    ? link.ok
+    : from === "notes"
       ? length >= MIN_NOTES_CHARS && length <= MAX_NOTES_CHARS
       : topic.trim().length >= MIN_TOPIC_CHARS;
 
@@ -287,7 +291,9 @@ function Maker() {
     setWriting(true);
     setError(null);
     try {
-      const { examId } = await build(from === "notes" ? { notes } : { topic });
+      const { examId } = await build(
+        link?.ok ? { url: link.url } : from === "notes" ? { notes } : { topic },
+      );
       navigate(`/e/${examId}`);
     } catch (problem) {
       setError(messageFrom(problem, "Couldn't write that exam. Give it another go."));
@@ -301,9 +307,9 @@ function Maker() {
         Bring your own notes
       </h2>
       <p className="mt-3 max-w-xl text-soft">
-        Paste a page of notes. The examiner picks {MIN_IDEAS} to {MAX_IDEAS} ideas to listen for,
-        and each one has to point at a line in your notes. So it can&rsquo;t test you on something
-        your notes never said.
+        Paste a page of notes, or a link to a web page. The examiner picks {MIN_IDEAS} to{" "}
+        {MAX_IDEAS} ideas to listen for, and each one has to point at a line in your notes or on
+        the page. So it can&rsquo;t test you on something they never said.
       </p>
 
       {health?.examiner === false && (
@@ -338,19 +344,25 @@ function Maker() {
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 disabled={writing}
-                placeholder="Paste a few paragraphs from your notes, a textbook page or an article."
+                placeholder="Paste a few paragraphs from your notes, a textbook page or an article. A link to a web page works too."
                 className="lined"
                 style={{ "--rows": 9 } as CSSProperties}
               />
             </Paper>
             <p
               className={`mt-3 text-base ${
-                length > MAX_NOTES_CHARS ? "font-semibold text-pen" : "text-soft"
+                length > MAX_NOTES_CHARS || (link && !link.ok)
+                  ? "font-semibold text-pen"
+                  : "text-soft"
               }`}
             >
-              {length > MAX_NOTES_CHARS
-                ? `That's ${(length - MAX_NOTES_CHARS).toLocaleString()} characters too many. One exam takes up to ${MAX_NOTES_CHARS.toLocaleString()}, about three pages.`
-                : `${length.toLocaleString()} of ${MAX_NOTES_CHARS.toLocaleString()} characters. It needs at least ${MIN_NOTES_CHARS}.`}
+              {link
+                ? link.ok
+                  ? `That's a link, so the examiner will read the page at ${link.host} and write your exam from its text.`
+                  : link.message
+                : length > MAX_NOTES_CHARS
+                  ? `That's ${(length - MAX_NOTES_CHARS).toLocaleString()} characters too many. One exam takes up to ${MAX_NOTES_CHARS.toLocaleString()}, about three pages.`
+                  : `${length.toLocaleString()} of ${MAX_NOTES_CHARS.toLocaleString()} characters. It needs at least ${MIN_NOTES_CHARS}, or paste a link to a page.`}
             </p>
           </>
         ) : (
@@ -384,7 +396,13 @@ function Maker() {
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
           <button type="submit" disabled={!ready || writing} className={`${looks.primary} text-lg`}>
             {writing && <Spinner />}
-            {writing ? "Writing your exam" : "Write my exam"}
+            {link
+              ? writing
+                ? "Reading the page"
+                : "Read it and write my exam"
+              : writing
+                ? "Writing your exam"
+                : "Write my exam"}
           </button>
           <button
             type="button"
@@ -400,8 +418,12 @@ function Maker() {
         </div>
         <p className="mt-4 max-w-xl text-base text-soft" aria-live="polite">
           {writing
-            ? "The examiner is reading. Give it a few seconds."
-            : from === "notes"
+            ? link
+              ? "Fetching the page, then the examiner reads it. Give it up to half a minute."
+              : "The examiner is reading. Give it a few seconds."
+            : link
+              ? "The link is sent to Firecrawl, which reads the page, and the page's text goes to Groq, the AI service that writes the exam. Aloud keeps the exam, the link and one short passage per idea."
+              : from === "notes"
               ? "Your notes are sent to Groq, the AI service that writes the exam. Aloud keeps the exam and one short passage per idea, and nothing else from your notes."
               : "The topic name is sent to Groq, the AI service that writes the exam."}
         </p>

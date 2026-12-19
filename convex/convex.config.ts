@@ -21,6 +21,8 @@ const app = defineApp({
     GROQ_API_KEY: v.optional(v.string()),
     /** Optional: a comma-separated list of Groq model ids to try, in order. */
     JUDGE_MODELS: v.optional(v.string()),
+    /** Reads a web page as text, for exams made from a link (Firecrawl). */
+    FIRECRAWL_API_KEY: v.optional(v.string()),
   },
 });
 

@@ -3,7 +3,7 @@ import rateLimiter from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
-import { BUILDS_PER_DAY, JUDGEMENTS_PER_DAY } from "../convex/lib/limits";
+import { BUILDS_PER_DAY, JUDGEMENTS_PER_DAY, LINKS_PER_DAY } from "../convex/lib/limits";
 import schema from "../convex/schema";
 import { allowance } from "../convex/usage";
 
@@ -238,5 +238,148 @@ describe("the daily AI allowance", () => {
     const session = await t.query(api.sessions.get, { sessionId });
     expect(session?.status).toBe("answering");
     expect(session?.answers).toHaveLength(0);
+  });
+});
+
+describe("making an exam from a link", () => {
+  const PAGE_URL = "https://example.org/biology/photosynthesis";
+
+  /** The page as Firecrawl sends it: markdown, with a link and some emphasis in it. */
+  const PAGE_MARKDOWN = `# Photosynthesis
+
+![A leaf](https://example.org/leaf.png)
+
+${NOTES.replace("chlorophyll", "[chlorophyll](https://example.org/wiki/Chlorophyll_(pigment))").replace(
+    "Plants make their own food.",
+    "**Plants make their own food.**",
+  )}`;
+
+  /**
+   * Stands in for both outside services: Firecrawl answers with `page`, and
+   * the AI examiner with `sheet`.
+   */
+  function services(page: { status?: number; body?: unknown }, sheet: unknown = SHEET) {
+    const mock = vi.fn(async (input: string | URL | Request) => {
+      const address = input instanceof Request ? input.url : String(input);
+      if (address.includes("firecrawl")) {
+        return new Response(JSON.stringify(page.body ?? {}), { status: page.status ?? 200 });
+      }
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: JSON.stringify(sheet) } }] }),
+        { status: 200 },
+      );
+    });
+    vi.stubGlobal("fetch", mock);
+    return {
+      mock,
+      pagesRead: () =>
+        mock.mock.calls.filter(([input]) =>
+          String(input instanceof Request ? input.url : input).includes("firecrawl"),
+        ).length,
+    };
+  }
+
+  function goodPage(markdown = PAGE_MARKDOWN, statusCode = 200) {
+    return {
+      body: {
+        success: true,
+        data: { markdown, metadata: { title: "Photosynthesis - Example", sourceURL: PAGE_URL, statusCode } },
+      },
+    };
+  }
+
+  beforeEach(() => {
+    vi.stubEnv("FIRECRAWL_API_KEY", "test-firecrawl-key");
+  });
+
+  test("a good page becomes an exam whose ideas point at passages of the page", async () => {
+    const { mock } = services(goodPage());
+    const t = backend();
+    const { examId } = await t.action(api.exams.build, { url: `${PAGE_URL}#leaves` });
+
+    const exam = await t.query(api.exams.get, { key: examId });
+    expect(exam?.origin).toBe("link");
+    expect(exam?.sourceUrl).toBe(PAGE_URL);
+    expect(exam?.sourceTitle).toBe("Photosynthesis - Example");
+    expect(exam?.sourceCut).toBe(false);
+    expect(exam?.ideas).toHaveLength(3);
+
+    // Firecrawl was asked for this page, without its #fragment, and given a time limit.
+    const [address, init] = mock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(address).toBe("https://api.firecrawl.dev/v2/scrape");
+    expect(JSON.parse(init.body as string)).toMatchObject({
+      url: PAGE_URL,
+      formats: ["markdown"],
+      timeout: 30000,
+    });
+
+    // The passage for the linked word was found in the cleaned text, without the link's address.
+    const sessionId = await t.mutation(api.sessions.create, { exam: examId, ownerKey: OWNER });
+    await t.mutation(api.sessions.finish, { sessionId, ownerKey: OWNER });
+    const session = await t.query(api.sessions.get, { sessionId });
+    expect(session?.origin).toBe("link");
+    expect(session?.concepts[2].source).toBe("The green pigment chlorophyll is what absorbs the light");
+  });
+
+  test("a page with too little text is refused, and no exam is written", async () => {
+    const { mock } = services(goodPage("# Hello\n\nJust a few words here."));
+    const t = backend();
+    await expect(t.action(api.exams.build, { url: PAGE_URL })).rejects.toThrowError(
+      "didn't have enough readable text",
+    );
+    expect(mock).toHaveBeenCalledTimes(1);
+  });
+
+  test("a page that answers 'not found' says so", async () => {
+    services(goodPage(PAGE_MARKDOWN, 404));
+    const t = backend();
+    await expect(t.action(api.exams.build, { url: PAGE_URL })).rejects.toThrowError(
+      "That page says it doesn't exist",
+    );
+  });
+
+  test("when Firecrawl's pages are used up, the learner is told to paste the text", async () => {
+    services({ status: 402, body: { success: false, error: "Payment required" } });
+    const t = backend();
+    await expect(t.action(api.exams.build, { url: PAGE_URL })).rejects.toThrowError("paste it here instead");
+  });
+
+  test("a private address is refused before anything is fetched", async () => {
+    const { mock } = services(goodPage());
+    const t = backend();
+    await expect(t.action(api.exams.build, { url: "http://localhost:3000/notes" })).rejects.toThrowError(
+      "private computer",
+    );
+    expect(mock).not.toHaveBeenCalled();
+  });
+
+  test("without a Firecrawl key it explains itself", async () => {
+    vi.stubEnv("FIRECRAWL_API_KEY", "");
+    const { mock } = services(goodPage());
+    const t = backend();
+    await expect(t.action(api.exams.build, { url: PAGE_URL })).rejects.toThrowError("isn't switched on");
+    expect(mock).not.toHaveBeenCalled();
+  });
+
+  test("the day's cap refuses the 31st link without reading the page", async () => {
+    const { pagesRead } = services(goodPage());
+    const t = backend();
+    await t.mutation(async (ctx) => {
+      await allowance.limit(ctx, "link", { count: LINKS_PER_DAY });
+    });
+    await expect(t.action(api.exams.build, { url: PAGE_URL })).rejects.toThrowError(
+      /every web page Aloud can read today\. Try again in about \d+ (minutes?|hours)/,
+    );
+    expect(pagesRead()).toBe(0);
+  });
+
+  test("when the day's exams are used up, no page is read", async () => {
+    const { mock } = services(goodPage());
+    const t = backend();
+    await t.mutation(async (ctx) => {
+      await allowance.limit(ctx, "build", { count: BUILDS_PER_DAY });
+    });
+    await expect(t.action(api.exams.build, { url: PAGE_URL })).rejects.toThrowError("free AI allowance");
+    expect(mock).not.toHaveBeenCalled();
   });
 });

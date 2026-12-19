@@ -30,11 +30,13 @@ export const conceptValidator = v.object({
  * sample  written by hand and shipped with Aloud
  * notes   written by the AI examiner from notes a learner pasted
  * topic   written by the AI examiner from a topic name alone
+ * link    written by the AI examiner from the text of a web page
  */
 export const originValidator = v.union(
   v.literal("sample"),
   v.literal("notes"),
   v.literal("topic"),
+  v.literal("link"),
 );
 
 export const misconceptionValidator = v.object({
@@ -51,7 +53,12 @@ export const rubricValidator = v.object({
   blurb: v.string(),
   /** The examiner's opening question. */
   prompt: v.string(),
+  /** On samples, the source the list follows. On "link" exams, the page it was written from. */
   sourceUrl: v.optional(v.string()),
+  /** Only on "link" exams: the page's own title, when it had one. */
+  sourceTitle: v.optional(v.string()),
+  /** Only on "link" exams: true when the page was too long and only its first part was used. */
+  sourceCut: v.optional(v.boolean()),
   concepts: v.array(conceptValidator),
   misconceptions: v.array(misconceptionValidator),
   /** Missing on the hand-written samples, which count as "sample". */

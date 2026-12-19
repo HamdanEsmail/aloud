@@ -55,6 +55,8 @@ function publicView(session: Doc<"sessions">) {
     origin: session.rubric.origin ?? ("sample" as const),
     title: session.rubric.title,
     sourceUrl: session.rubric.sourceUrl ?? null,
+    sourceTitle: session.rubric.sourceTitle ?? null,
+    sourceCut: session.rubric.sourceCut ?? false,
     status: session.status,
     round: session.round,
     maxRounds: MAX_ROUNDS,

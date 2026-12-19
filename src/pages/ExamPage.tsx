@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { MAX_SPEAKING_SECONDS } from "../../convex/lib/limits";
 import { CopyLink } from "../components/CopyLink";
+import { FromPage } from "../components/FromPage";
 import { Spinner } from "../components/Icons";
 import { Link } from "../components/Link";
 import { Paper } from "../components/Paper";
@@ -25,6 +26,7 @@ const ORIGINS: Record<Exam["origin"], string> = {
     "The AI examiner wrote this one from pasted notes. Every idea on the list points at a line in those notes, and code checked each line was really there.",
   topic:
     "The AI examiner drafted this one from a topic name alone. Nothing checked its list against a source, so treat it as a first draft.",
+  link: "The AI examiner wrote this one from a web page. Every idea on the list points at a line on that page, and code checked each line was really there.",
 };
 
 export function ExamPage({ examKey }: { examKey: string }) {
@@ -82,6 +84,14 @@ export function ExamPage({ examKey }: { examKey: string }) {
       <header className="pt-7 pb-9 sm:pt-10">
         <h1 className={looks.h1}>{exam.title}</h1>
         <p className="mt-4 max-w-2xl text-soft">{ORIGINS[exam.origin]}</p>
+        {exam.origin === "link" && exam.sourceUrl && (
+          <FromPage
+            url={exam.sourceUrl}
+            title={exam.sourceTitle}
+            cut={exam.sourceCut}
+            className="mt-2 max-w-2xl text-soft"
+          />
+        )}
       </header>
 
       <div className="grid gap-x-10 gap-y-10 desk:grid-cols-[minmax(0,1fr)_19rem]">
@@ -116,7 +126,7 @@ export function ExamPage({ examKey }: { examKey: string }) {
                 {error}
               </p>
             )}
-            {exam.sourceUrl && (
+            {exam.sourceUrl && exam.origin !== "link" && (
               <p className="mt-3 text-soft">
                 The list of ideas follows{" "}
                 <a href={exam.sourceUrl} target="_blank" rel="noreferrer" className={looks.link}>

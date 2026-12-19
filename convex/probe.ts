@@ -9,8 +9,10 @@ import {
 } from "./lib/builder";
 import { EXAMPLE_NOTES } from "./lib/exampleNotes";
 import { applyVerdict, initialStates } from "./lib/judging";
+import { checkLink, readPageText } from "./lib/link";
 import { modelChain, runJudge, runModel, type Attempt } from "./lib/llm";
 import { buildJudgeRequest, JUDGE_SYSTEM_PROMPT } from "./lib/prompt";
+import { findQuote } from "./lib/quotes";
 import { findSample } from "./lib/samples";
 import { warmIds } from "./lib/signals";
 import { tokenize } from "./lib/text";
@@ -23,6 +25,7 @@ import { tokenize } from "./lib/text";
  *   npx convex run probe:build       an exam written from the example notes
  *   npx convex run probe:example     records the example shown on the home page
  *   npx convex run probe:models      the models this key can use
+ *   npx convex run probe:link        an exam written from a web page
  *
  * They are internal, so no browser can call them.
  */
@@ -381,6 +384,77 @@ export const example = internalAction({
       rejectedQuotes: outcome.rejected,
       nextQuestion: outcome.nextQuestion,
       hearing,
+    };
+  },
+});
+
+/**
+ * Reads one web page through Firecrawl and writes an exam from it with one
+ * model, without saving anything. It shows the page title, how much text
+ * came back, each idea, and whether its passage was found in that text.
+ * Only the first 200 characters of the page are shown.
+ *
+ *   npx convex run probe:link '{"url":"https://en.wikipedia.org/wiki/Testing_effect"}'
+ */
+export const link = internalAction({
+  args: { url: v.string(), model: v.optional(v.string()) },
+  handler: async (_ctx, args) => {
+    const checked = checkLink(args.url);
+    if (!checked.ok) return { step: "address" as const, message: checked.message };
+    const firecrawlKey = env.FIRECRAWL_API_KEY;
+    const groqKey = env.GROQ_API_KEY;
+    if (!firecrawlKey || !groqKey) {
+      return { step: "keys" as const, firecrawl: Boolean(firecrawlKey), groq: Boolean(groqKey) };
+    }
+
+    const readStarted = Date.now();
+    const page = await readPageText(checked.url, firecrawlKey);
+    const readMs = Date.now() - readStarted;
+    if (!page.ok) {
+      return {
+        step: "page" as const,
+        host: checked.host,
+        readMs,
+        problem: page.problem,
+        firecrawlStatus: page.status ?? null,
+        pageStatus: page.pageStatus ?? null,
+        message: page.message,
+      };
+    }
+
+    const model = args.model ?? modelChain(env.JUDGE_MODELS)[0];
+    const result = await runModel({
+      apiKey: groqKey,
+      models: [model],
+      system: BUILD_SYSTEM_PROMPT,
+      user: buildExamRequest({ notes: page.text }),
+      schema: BUILD_SCHEMA,
+      schemaName: "marking_sheet",
+      parse: parseExamDraft,
+    });
+    const about = {
+      host: checked.host,
+      title: page.title,
+      chars: page.text.length,
+      cut: page.cut,
+      start: page.text.slice(0, 200),
+      readMs,
+    };
+    if (!result.ok) return { step: "exam" as const, ...about, attempts: result.attempts };
+
+    const finished = finishExam(result.output, { notes: page.text });
+    return {
+      step: "done" as const,
+      ...about,
+      model: result.model,
+      attempts: result.attempts,
+      ideas: result.output.ideas.map((idea) => ({
+        label: idea.label,
+        found: findQuote(page.text, idea.source, 4) !== null,
+      })),
+      finished: finished.ok
+        ? { ok: true, kept: finished.rubric.concepts.length, dropped: finished.dropped }
+        : { ok: false, reason: finished.reason },
     };
   },
 });

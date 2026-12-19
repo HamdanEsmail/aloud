@@ -18,6 +18,7 @@ import type * as lib_builder from "../lib/builder.js";
 import type * as lib_exampleNotes from "../lib/exampleNotes.js";
 import type * as lib_judging from "../lib/judging.js";
 import type * as lib_limits from "../lib/limits.js";
+import type * as lib_link from "../lib/link.js";
 import type * as lib_llm from "../lib/llm.js";
 import type * as lib_prompt from "../lib/prompt.js";
 import type * as lib_quotes from "../lib/quotes.js";
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   "lib/exampleNotes": typeof lib_exampleNotes;
   "lib/judging": typeof lib_judging;
   "lib/limits": typeof lib_limits;
+  "lib/link": typeof lib_link;
   "lib/llm": typeof lib_llm;
   "lib/prompt": typeof lib_prompt;
   "lib/quotes": typeof lib_quotes;

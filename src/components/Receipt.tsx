@@ -10,6 +10,7 @@ import { howGiven } from "../lib/text";
 import type { Session } from "../lib/types";
 import { usePlayback } from "../lib/usePlayback";
 import { CopyLink } from "./CopyLink";
+import { FromPage } from "./FromPage";
 import { Play, Spinner } from "./Icons";
 import { Score } from "./Paper";
 import { Page, Reading } from "./Script";
@@ -34,6 +35,7 @@ const ORIGINS: Record<Session["origin"], string> = {
     "The AI examiner wrote this exam from pasted notes. Every idea on the list had to point at a line in those notes, and code checked the line was really there.",
   topic:
     "The AI examiner drafted this exam from a topic name alone, so nothing checked its list of ideas against a source.",
+  link: "The AI examiner wrote this exam from a web page. Every idea on the list had to point at a line on that page, and code checked the line was really there.",
 };
 
 /** What the examiner scrawls next to the score. A little cheek for full marks, never for a miss. */
@@ -226,6 +228,13 @@ export function Receipt({ session, isOwner }: { session: Session; isOwner: boole
                   : "Nothing had to be thrown out."}
               </p>
               <p>{ORIGINS[session.origin]}</p>
+              {session.origin === "link" && session.sourceUrl && (
+                <FromPage
+                  url={session.sourceUrl}
+                  title={session.sourceTitle}
+                  cut={session.sourceCut}
+                />
+              )}
               {session.judgedBy && <p>Examiner model: {session.judgedBy}</p>}
             </div>
           </section>

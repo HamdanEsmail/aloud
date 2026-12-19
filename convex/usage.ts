@@ -1,6 +1,6 @@
 import { DAY, RateLimiter } from "@convex-dev/rate-limiter";
 import { components } from "./_generated/api";
-import { BUILDS_PER_DAY, JUDGEMENTS_PER_DAY } from "./lib/limits";
+import { BUILDS_PER_DAY, JUDGEMENTS_PER_DAY, LINKS_PER_DAY } from "./lib/limits";
 
 /**
  * The free AI allowance.
@@ -19,6 +19,8 @@ export const allowance = new RateLimiter(components.rateLimiter, {
   judgement: { kind: "fixed window", rate: JUDGEMENTS_PER_DAY, period: DAY },
   /** One exam written from notes or a topic name. */
   build: { kind: "fixed window", rate: BUILDS_PER_DAY, period: DAY },
+  /** One web page read by Firecrawl, for an exam made from a link. */
+  link: { kind: "fixed window", rate: LINKS_PER_DAY, period: DAY },
 });
 
 /** "in about 20 minutes", "in about 3 hours": when to try again. */
