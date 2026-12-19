@@ -13,7 +13,7 @@ export const WIDTH = 1920;
 export const HEIGHT = 1080;
 
 /** Where the app can be tried. Shown on the last card once the site is live. */
-export const LIVE_URL: string = "";
+export const LIVE_URL: string = "ardent-warbler-386.convex.site";
 export const REPO_URL: string = "github.com/HamdanEsmail/aloud";
 
 // ---------------------------------------------------------------------------

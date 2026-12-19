@@ -297,7 +297,7 @@ export function Outro({ t }: SceneProps) {
             {LIVE_URL ? `${LIVE_URL}  ·  ${REPO_URL}` : REPO_URL}
           </p>
           <p className="text-soft" style={{ margin: "14px 0 0", fontSize: 32, opacity: prog(t, cardAt + 1750, 350) }}>
-            Built on Convex and AssemblyAI for Build Break, week 1.
+            Built on Convex, AssemblyAI, Firecrawl and Sentry for Build Break, week 1.
           </p>
           <p
             className="hand text-pencil"
