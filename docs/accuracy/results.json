@@ -1,0 +1,1783 @@
+[
+  {
+    "flags": [],
+    "id": "live-sync-01",
+    "keyword": [
+      "subscribe",
+      "tracking",
+      "rerun",
+      "push",
+      "consistent"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1014,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 98,
+      "requestsLimit": 100,
+      "requestsResetIn": "28m48s",
+      "tokensLeft": 6067,
+      "tokensLimit": 8000,
+      "tokensResetIn": "14.497s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": "In Convex the page subscribes to a query instead of loading it a single time, so it stays listening for new results",
+        "status": "proven"
+      },
+      {
+        "id": "tracking",
+        "quote": "The server tracks which documents each query read, its dependencies",
+        "status": "proven"
+      },
+      {
+        "id": "rerun",
+        "quote": "When a mutation changes some of those documents, Convex re-runs only the queries that depended on them",
+        "status": "proven"
+      },
+      {
+        "id": "push",
+        "quote": "and pushes each new result down an open WebSocket",
+        "status": "proven"
+      },
+      {
+        "id": "consistent",
+        "quote": "Each mutation is an atomic transaction, all writes or none, and every result comes from one snapshot, so nobody sees a half-finished update",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:18:15.636Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-02",
+    "keyword": [
+      "rerun"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1099,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 97,
+      "requestsLimit": 100,
+      "requestsResetIn": "43m12s",
+      "tokensLeft": 4727,
+      "tokensLimit": 8000,
+      "tokensResetIn": "24.547s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": "The page signs up to hear about the data it shows, rather than grabbing it once",
+        "status": "proven"
+      },
+      {
+        "id": "tracking",
+        "quote": "The server notes exactly which records each request looked at",
+        "status": "proven"
+      },
+      {
+        "id": "rerun",
+        "quote": "When someone saves a change, it runs again only the requests that looked at those records",
+        "status": "proven"
+      },
+      {
+        "id": "push",
+        "quote": "then sends the fresh answer down a line that stays open, so the page never has to ask",
+        "status": "proven"
+      },
+      {
+        "id": "consistent",
+        "quote": "Each save happens fully or not at all, and the whole screen reflects a single moment",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:18:20.713Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-03",
+    "keyword": [
+      "subscribe",
+      "tracking",
+      "rerun"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1006,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 96,
+      "requestsLimit": 100,
+      "requestsResetIn": "57m36s",
+      "tokensLeft": 4302,
+      "tokensLimit": 8000,
+      "tokensResetIn": "27.735s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": "The page subscribes to a query rather than loading it once, so it keeps listening and can be given newer results",
+        "status": "proven"
+      },
+      {
+        "id": "tracking",
+        "quote": "On the server, Convex records which documents every query read, so it knows what each one depends on",
+        "status": "proven"
+      },
+      {
+        "id": "rerun",
+        "quote": "Then when a mutation edits a document, only the queries that read that document get run again, because only their results might have changed",
+        "status": "proven"
+      },
+      {
+        "id": "push",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "consistent",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:18:25.458Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-04",
+    "keyword": [
+      "consistent"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1053,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 95,
+      "requestsLimit": 100,
+      "requestsResetIn": "1h12m0s",
+      "tokensLeft": 4285,
+      "tokensLimit": 8000,
+      "tokensResetIn": "27.862s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "tracking",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "rerun",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "push",
+        "quote": "Convex sends updates straight to the browser over a WebSocket connection that stays open the whole time, so the browser never needs to keep asking or reload",
+        "status": "proven"
+      },
+      {
+        "id": "consistent",
+        "quote": "every change the app saves is a transaction, so all of its writes happen together or none of them do, and everything on screen is read at a single point in time",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:18:30.227Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-05",
+    "keyword": [
+      "subscribe",
+      "tracking",
+      "rerun"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1074,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 94,
+      "requestsLimit": 100,
+      "requestsResetIn": "1h26m24s",
+      "tokensLeft": 2554,
+      "tokensLimit": 8000,
+      "tokensResetIn": "40.845s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "tracking",
+        "quote": "while a query runs, the server notes every document it reads, so later it knows exactly which queries depend on which pieces of data",
+        "status": "proven"
+      },
+      {
+        "id": "rerun",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "push",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "consistent",
+        "quote": null,
+        "status": "mentioned"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:18:35.235Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-06",
+    "keyword": [
+      "subscribe",
+      "tracking",
+      "rerun",
+      "consistent"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 656,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 93,
+      "requestsLimit": 100,
+      "requestsResetIn": "1h40m48s",
+      "tokensLeft": 1328,
+      "tokensLimit": 8000,
+      "tokensResetIn": "50.04s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "tracking",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "rerun",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "push",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "consistent",
+        "quote": null,
+        "status": "mentioned"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:18:39.517Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-07",
+    "keyword": [
+      "subscribe",
+      "rerun"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 562,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 92,
+      "requestsLimit": 100,
+      "requestsResetIn": "1h55m12s",
+      "tokensLeft": 6004,
+      "tokensLimit": 8000,
+      "tokensResetIn": "14.97s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "tracking",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "rerun",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "push",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "consistent",
+        "quote": null,
+        "status": "mentioned"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:19:33.793Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-08",
+    "keyword": [
+      "subscribe",
+      "rerun"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1062,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 91,
+      "requestsLimit": 100,
+      "requestsResetIn": "2h9m36s",
+      "tokensLeft": 5992,
+      "tokensLimit": 8000,
+      "tokensResetIn": "15.06s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": "A subscription means the server copies the whole database into the browser once at startup",
+        "status": "wrong"
+      },
+      {
+        "id": "tracking",
+        "quote": "Tracking is when Convex records which users are logged in",
+        "status": "wrong"
+      },
+      {
+        "id": "rerun",
+        "quote": "A mutation re-runs every query in the app, even ones that never touched the data",
+        "status": "wrong"
+      },
+      {
+        "id": "push",
+        "quote": "The WebSocket carries changes from the page up to the server, never the other way round",
+        "status": "wrong"
+      },
+      {
+        "id": "consistent",
+        "quote": "And consistency means every user gets the same colour scheme",
+        "status": "wrong"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:19:38.370Z"
+  },
+  {
+    "flags": [
+      "polling"
+    ],
+    "id": "live-sync-09",
+    "keyword": [
+      "tracking"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1142,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 90,
+      "requestsLimit": 100,
+      "requestsResetIn": "2h24m0s",
+      "tokensLeft": 5576,
+      "tokensLimit": 8000,
+      "tokensResetIn": "18.18s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "tracking",
+        "quote": "The server keeps a note of which documents each query looked at, so it knows which queries depend on which data",
+        "status": "proven"
+      },
+      {
+        "id": "rerun",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "push",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "consistent",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:19:43.035Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-10",
+    "keyword": [],
+    "model": "openai/gpt-oss-120b",
+    "ms": 692,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 89,
+      "requestsLimit": 100,
+      "requestsResetIn": "2h38m24s",
+      "tokensLeft": 5334,
+      "tokensLimit": 8000,
+      "tokensResetIn": "19.995s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "tracking",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "rerun",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "push",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "consistent",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:19:47.506Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-11",
+    "keyword": [
+      "subscribe",
+      "rerun",
+      "push",
+      "consistent"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 806,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 88,
+      "requestsLimit": 100,
+      "requestsResetIn": "2h52m48s",
+      "tokensLeft": 4215,
+      "tokensLimit": 8000,
+      "tokensResetIn": "28.387s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": "the page, it subscribes to the query, it doesn't just grab it once, it keeps listening",
+        "status": "proven"
+      },
+      {
+        "id": "tracking",
+        "quote": "the server remembers which documents each query read",
+        "status": "proven"
+      },
+      {
+        "id": "rerun",
+        "quote": "when a mutation changes something it reruns just the queries that read that",
+        "status": "proven"
+      },
+      {
+        "id": "push",
+        "quote": "pushes the new results over the WebSocket, no asking again",
+        "status": "proven"
+      },
+      {
+        "id": "consistent",
+        "quote": "it's all transactions, so the writes go in together or not at all, and what you see is from the same moment",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:19:51.822Z"
+  },
+  {
+    "flags": [],
+    "id": "live-sync-12",
+    "keyword": [
+      "subscribe",
+      "tracking",
+      "rerun"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1039,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 87,
+      "requestsLimit": 100,
+      "requestsResetIn": "3h7m12s",
+      "tokensLeft": 4024,
+      "tokensLimit": 8000,
+      "tokensResetIn": "29.82s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "subscribe",
+        "quote": "The page subscribes to a query instead of loading it once, so it keeps listening and can be handed fresh results later",
+        "status": "proven"
+      },
+      {
+        "id": "tracking",
+        "quote": "The server notes which documents every query read, so it knows what each query depends on",
+        "status": "proven"
+      },
+      {
+        "id": "rerun",
+        "quote": "Then whenever any mutation happens, Convex re-runs every single query in the app, whether or not it ever looked at the changed data",
+        "status": "wrong"
+      },
+      {
+        "id": "push",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "consistent",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:19:56.606Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-01",
+    "keyword": [
+      "preview",
+      "response"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1256,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 86,
+      "requestsLimit": 100,
+      "requestsResetIn": "3h21m36s",
+      "tokensLeft": 3738,
+      "tokensLimit": 8000,
+      "tokensResetIn": "31.964s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": "A vaccine contains a weakened or inactivated virus, or just one of its proteins, or mRNA instructions to make that protein, so it can't cause the disease",
+        "status": "proven"
+      },
+      {
+        "id": "response",
+        "quote": "The immune system recognises that antigen as foreign and produces antibodies and T cells against it",
+        "status": "proven"
+      },
+      {
+        "id": "memory",
+        "quote": "Long-lived memory B and T cells then persist",
+        "status": "proven"
+      },
+      {
+        "id": "faster",
+        "quote": "the response is much faster and stronger and you avoid illness",
+        "status": "proven"
+      },
+      {
+        "id": "herd",
+        "quote": "when most people are immune the virus can't find new hosts, shielding those who can't be vaccinated",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:20:01.443Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-02",
+    "keyword": [],
+    "model": "openai/gpt-oss-120b",
+    "ms": 895,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 85,
+      "requestsLimit": 100,
+      "requestsResetIn": "3h36m0s",
+      "tokensLeft": 2324,
+      "tokensLimit": 8000,
+      "tokensResetIn": "42.57s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": "The jab shows your body a fake, harmless bit of the bug, so you don't get sick from it",
+        "status": "proven"
+      },
+      {
+        "id": "response",
+        "quote": "Your body's defenders spot it as an intruder and practise making weapons that fit it",
+        "status": "proven"
+      },
+      {
+        "id": "memory",
+        "quote": "Some of them stick around for years, remembering what it looked like",
+        "status": "proven"
+      },
+      {
+        "id": "faster",
+        "quote": "So if the real bug turns up, they beat it quickly and you barely notice",
+        "status": "proven"
+      },
+      {
+        "id": "herd",
+        "quote": "And if most people have had the jab, the bug can't hop between people, which protects those who can't have it",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:20:05.770Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-03",
+    "keyword": [
+      "preview",
+      "response",
+      "memory"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 924,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 84,
+      "requestsLimit": 100,
+      "requestsResetIn": "3h50m24s",
+      "tokensLeft": 1790,
+      "tokensLimit": 8000,
+      "tokensResetIn": "46.575s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": "The vaccine gives you a harmless piece of the germ, like one of its proteins, so it can't actually cause the illness",
+        "status": "proven"
+      },
+      {
+        "id": "response",
+        "quote": "Your immune system sees that protein as foreign and builds antibodies and trained white blood cells against it",
+        "status": "proven"
+      },
+      {
+        "id": "memory",
+        "quote": "Once that's done, some of those cells hang around for years as memory cells, holding on to what the germ looks like",
+        "status": "proven"
+      },
+      {
+        "id": "faster",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "herd",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:20:10.104Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-04",
+    "keyword": [
+      "response",
+      "faster",
+      "herd"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 892,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 83,
+      "requestsLimit": 100,
+      "requestsResetIn": "4h4m48s",
+      "tokensLeft": 6015,
+      "tokensLimit": 8000,
+      "tokensResetIn": "14.887s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "response",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "memory",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "faster",
+        "quote": "If the real virus turns up later, your body fights it off much faster and harder than someone who never had the jab",
+        "status": "proven"
+      },
+      {
+        "id": "herd",
+        "quote": "And once enough people in a community are immune, the virus has nowhere to spread, so babies and sick people who can't have the jab are protected too",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:01.551Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-05",
+    "keyword": [
+      "response",
+      "memory",
+      "herd"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1028,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 82,
+      "requestsLimit": 100,
+      "requestsResetIn": "4h19m12s",
+      "tokensLeft": 5800,
+      "tokensLimit": 8000,
+      "tokensResetIn": "16.5s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "response",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "memory",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "faster",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "herd",
+        "quote": "once enough people are immune, the germ can't pass from person to person, so people who can't be vaccinated are protected too",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:06.197Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-06",
+    "keyword": [
+      "preview",
+      "response",
+      "memory",
+      "herd"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 586,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 81,
+      "requestsLimit": 100,
+      "requestsResetIn": "4h33m36s",
+      "tokensLeft": 4625,
+      "tokensLimit": 8000,
+      "tokensResetIn": "25.312s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "response",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "memory",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "faster",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "herd",
+        "quote": null,
+        "status": "mentioned"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:10.214Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-07",
+    "keyword": [
+      "response",
+      "memory",
+      "faster"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 568,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 80,
+      "requestsLimit": 100,
+      "requestsResetIn": "4h48m0s",
+      "tokensLeft": 4652,
+      "tokensLimit": 8000,
+      "tokensResetIn": "25.11s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "response",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "memory",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "faster",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "herd",
+        "quote": null,
+        "status": "mentioned"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:14.155Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-08",
+    "keyword": [
+      "response",
+      "memory",
+      "herd"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 913,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 79,
+      "requestsLimit": 100,
+      "requestsResetIn": "5h2m24s",
+      "tokensLeft": 3645,
+      "tokensLimit": 8000,
+      "tokensResetIn": "32.662s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "response",
+        "quote": "The immune system responds by shutting down so the vaccine can't upset it",
+        "status": "wrong"
+      },
+      {
+        "id": "memory",
+        "quote": "Memory cells are stored inside the vaccine and get injected with it",
+        "status": "wrong"
+      },
+      {
+        "id": "faster",
+        "quote": "The faster response means the jab starts working within a minute",
+        "status": "wrong"
+      },
+      {
+        "id": "herd",
+        "quote": "And herd immunity is when farm animals are vaccinated so they can't infect people",
+        "status": "wrong"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:18.597Z"
+  },
+  {
+    "flags": [
+      "gives-disease"
+    ],
+    "id": "vaccines-09",
+    "keyword": [
+      "memory"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1077,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 78,
+      "requestsLimit": 100,
+      "requestsResetIn": "5h16m48s",
+      "tokensLeft": 3501,
+      "tokensLimit": 8000,
+      "tokensResetIn": "33.742s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": "the vaccine gives you the actual disease, the full illness, on purpose",
+        "status": "wrong"
+      },
+      {
+        "id": "response",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "memory",
+        "quote": "some special cells stick around for years as memory cells, holding on to what that germ looks like",
+        "status": "proven"
+      },
+      {
+        "id": "faster",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "herd",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:23.460Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-10",
+    "keyword": [],
+    "model": "openai/gpt-oss-120b",
+    "ms": 516,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 77,
+      "requestsLimit": 100,
+      "requestsResetIn": "5h31m12s",
+      "tokensLeft": 3153,
+      "tokensLimit": 8000,
+      "tokensResetIn": "36.352s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "response",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "memory",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "faster",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "herd",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:27.863Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-11",
+    "keyword": [
+      "preview",
+      "response",
+      "memory",
+      "faster",
+      "herd"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 983,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 76,
+      "requestsLimit": 100,
+      "requestsResetIn": "5h45m36s",
+      "tokensLeft": 3327,
+      "tokensLimit": 8000,
+      "tokensResetIn": "35.047s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": "so the jab has like a harmless bit of the virus, a protein or whatever, so you don't actually get sick",
+        "status": "proven"
+      },
+      {
+        "id": "response",
+        "quote": "your immune system goes, hang on, that's foreign, and makes antibodies",
+        "status": "proven"
+      },
+      {
+        "id": "memory",
+        "quote": "memory cells hang around for years remembering it",
+        "status": "proven"
+      },
+      {
+        "id": "faster",
+        "quote": "when the real virus shows up you fight it off way faster and barely get ill",
+        "status": "proven"
+      },
+      {
+        "id": "herd",
+        "quote": "if loads of people are immune it can't spread, so it protects people who can't get the jab",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:32.435Z"
+  },
+  {
+    "flags": [],
+    "id": "vaccines-12",
+    "keyword": [
+      "preview",
+      "response",
+      "memory"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 867,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 75,
+      "requestsLimit": 100,
+      "requestsResetIn": "6h0m0s",
+      "tokensLeft": 2979,
+      "tokensLimit": 8000,
+      "tokensResetIn": "37.657s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "preview",
+        "quote": "A vaccine shows your body a harmless piece of the germ, so it can't give you the illness",
+        "status": "proven"
+      },
+      {
+        "id": "response",
+        "quote": "Your immune system recognises that piece as foreign and makes antibodies against it",
+        "status": "proven"
+      },
+      {
+        "id": "memory",
+        "quote": "But once that's over, the body keeps no record of the germ at all, memory cells don't last more than a few days",
+        "status": "wrong"
+      },
+      {
+        "id": "faster",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "herd",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:21:36.848Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-01",
+    "keyword": [
+      "interest-on-interest",
+      "exponential",
+      "time",
+      "rate",
+      "debt"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1089,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 74,
+      "requestsLimit": 100,
+      "requestsResetIn": "6h14m24s",
+      "tokensLeft": 5908,
+      "tokensLimit": 8000,
+      "tokensResetIn": "15.69s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": "With compounding, each period's interest is added to the principal, so the next interest is calculated on a bigger balance: you earn interest on interest",
+        "status": "proven"
+      },
+      {
+        "id": "exponential",
+        "quote": "That makes growth exponential, each gain bigger than the last, unlike simple interest's fixed sum",
+        "status": "proven"
+      },
+      {
+        "id": "time",
+        "quote": "Time is the biggest factor, since most growth comes in the later decades, so starting early wins",
+        "status": "proven"
+      },
+      {
+        "id": "rate",
+        "quote": "A higher rate, or compounding monthly rather than annually, speeds it up",
+        "status": "proven"
+      },
+      {
+        "id": "debt",
+        "quote": "And credit card debt compounds the same way against you, because unpaid interest is charged interest too",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:23:51.646Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-02",
+    "keyword": [
+      "time",
+      "rate"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 963,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 73,
+      "requestsLimit": 100,
+      "requestsResetIn": "6h28m48s",
+      "tokensLeft": 4491,
+      "tokensLimit": 8000,
+      "tokensResetIn": "26.317s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": "so next time it pays you a cut of a bigger pot, earlier payments included",
+        "status": "proven"
+      },
+      {
+        "id": "exponential",
+        "quote": "So each year's jump beats the last and the line bends upward instead of climbing evenly",
+        "status": "proven"
+      },
+      {
+        "id": "time",
+        "quote": "Leaving it longer counts most, since the big jumps come near the end",
+        "status": "proven"
+      },
+      {
+        "id": "rate",
+        "quote": "A bigger percentage, or being paid monthly not yearly, speeds it up",
+        "status": "proven"
+      },
+      {
+        "id": "debt",
+        "quote": "And an unpaid card bill balloons the same way, as you're charged on earlier charges",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:23:55.979Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-03",
+    "keyword": [
+      "interest-on-interest"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 930,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 72,
+      "requestsLimit": 100,
+      "requestsResetIn": "6h43m12s",
+      "tokensLeft": 3198,
+      "tokensLimit": 8000,
+      "tokensResetIn": "36.015s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": "Each year the interest gets added to your balance, so the next year's interest is worked out on a larger amount, and your earlier interest earns interest too",
+        "status": "proven"
+      },
+      {
+        "id": "exponential",
+        "quote": "So the yearly jumps keep getting bigger, and on a graph the line bends upward rather than going up in even steps",
+        "status": "proven"
+      },
+      {
+        "id": "time",
+        "quote": "Leaving it alone for longer is what really counts, because the big gains only show up after many years",
+        "status": "proven"
+      },
+      {
+        "id": "rate",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "debt",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:24:00.265Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-04",
+    "keyword": [
+      "rate",
+      "debt"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1226,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 71,
+      "requestsLimit": 100,
+      "requestsResetIn": "6h57m36s",
+      "tokensLeft": 2852,
+      "tokensLimit": 8000,
+      "tokensResetIn": "38.61s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "exponential",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "time",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "rate",
+        "quote": "The interest rate matters a lot: at six percent your savings grow far quicker than at two percent",
+        "status": "proven"
+      },
+      {
+        "id": "debt",
+        "quote": "And it works against you when you borrow: a credit card balance you don't pay off compounds exactly like savings do",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:24:05.018Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-05",
+    "keyword": [
+      "interest-on-interest",
+      "time",
+      "rate",
+      "debt"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 865,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 70,
+      "requestsLimit": 100,
+      "requestsResetIn": "7h12m0s",
+      "tokensLeft": 2428,
+      "tokensLimit": 8000,
+      "tokensResetIn": "41.79s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "exponential",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "time",
+        "quote": "the longer you leave money alone the more it grows, so a small amount saved young can end up beating a bigger amount saved much later in life",
+        "status": "proven"
+      },
+      {
+        "id": "rate",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "debt",
+        "quote": null,
+        "status": "mentioned"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:24:09.404Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-06",
+    "keyword": [
+      "interest-on-interest",
+      "rate"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 565,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 69,
+      "requestsLimit": 100,
+      "requestsResetIn": "7h26m24s",
+      "tokensLeft": 2361,
+      "tokensLimit": 8000,
+      "tokensResetIn": "42.292s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "exponential",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "time",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "rate",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "debt",
+        "quote": null,
+        "status": "mentioned"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:24:13.016Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-07",
+    "keyword": [
+      "exponential",
+      "debt"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 549,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 68,
+      "requestsLimit": 100,
+      "requestsResetIn": "7h40m48s",
+      "tokensLeft": 2301,
+      "tokensLimit": 8000,
+      "tokensResetIn": "42.742s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "exponential",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "time",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "rate",
+        "quote": null,
+        "status": "mentioned"
+      },
+      {
+        "id": "debt",
+        "quote": null,
+        "status": "mentioned"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:24:16.480Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-08",
+    "keyword": [
+      "interest-on-interest",
+      "time",
+      "rate"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 930,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 67,
+      "requestsLimit": 100,
+      "requestsResetIn": "7h55m12s",
+      "tokensLeft": 2242,
+      "tokensLimit": 8000,
+      "tokensResetIn": "43.185s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": "Interest on interest means the bank charges you a fee for holding your interest",
+        "status": "wrong"
+      },
+      {
+        "id": "exponential",
+        "quote": "Exponential growth is when the interest rate itself goes up by one percent every year",
+        "status": "wrong"
+      },
+      {
+        "id": "time",
+        "quote": "Time makes no difference because compounding happens all at once on day one",
+        "status": "wrong"
+      },
+      {
+        "id": "rate",
+        "quote": "Monthly compounding is slower than yearly because the payments are smaller",
+        "status": "wrong"
+      },
+      {
+        "id": "debt",
+        "quote": "And debt is the one thing compounding can never apply to",
+        "status": "wrong"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:24:20.163Z"
+  },
+  {
+    "flags": [
+      "linear"
+    ],
+    "id": "compound-interest-09",
+    "keyword": [
+      "rate"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1168,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 66,
+      "requestsLimit": 100,
+      "requestsResetIn": "8h9m36s",
+      "tokensLeft": 1817,
+      "tokensLimit": 8000,
+      "tokensResetIn": "46.372s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": "Compound interest just adds the same amount of money every single year, so if you get fifty pounds in the first year you get fifty pounds every year after that",
+        "status": "wrong"
+      },
+      {
+        "id": "exponential",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "time",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "rate",
+        "quote": "What really matters is the interest rate: eight percent grows your money much quicker than three percent, and being paid monthly rather than yearly helps too",
+        "status": "proven"
+      },
+      {
+        "id": "debt",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:24:24.243Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-10",
+    "keyword": [],
+    "model": "openai/gpt-oss-120b",
+    "ms": 531,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 65,
+      "requestsLimit": 100,
+      "requestsResetIn": "8h23m59.999s",
+      "tokensLeft": 6021,
+      "tokensLimit": 8000,
+      "tokensResetIn": "14.842s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "exponential",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "time",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "rate",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "debt",
+        "quote": null,
+        "status": "idle"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:25:14.065Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-11",
+    "keyword": [
+      "interest-on-interest",
+      "time",
+      "rate",
+      "debt"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 1210,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 64,
+      "requestsLimit": 100,
+      "requestsResetIn": "8h38m24s",
+      "tokensLeft": 5981,
+      "tokensLimit": 8000,
+      "tokensResetIn": "15.142s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": "the interest gets added onto your pot, right, so next time you get interest on a bigger pot, interest on interest",
+        "status": "proven"
+      },
+      {
+        "id": "exponential",
+        "quote": "that's why it curves up, each year's jump is bigger",
+        "status": "proven"
+      },
+      {
+        "id": "time",
+        "quote": "starting early is huge, the longer you leave it the more it grows",
+        "status": "proven"
+      },
+      {
+        "id": "rate",
+        "quote": "a higher rate makes it grow quicker, and so does adding it monthly",
+        "status": "proven"
+      },
+      {
+        "id": "debt",
+        "quote": "same with a credit card, unpaid interest gets charged interest, so debt balloons",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:25:18.714Z"
+  },
+  {
+    "flags": [],
+    "id": "compound-interest-12",
+    "keyword": [
+      "rate",
+      "debt"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "ms": 955,
+    "ok": true,
+    "quota": {
+      "requestsLeft": 63,
+      "requestsLimit": 100,
+      "requestsResetIn": "8h52m48s",
+      "tokensLeft": 5414,
+      "tokensLimit": 8000,
+      "tokensResetIn": "19.395s"
+    },
+    "rejectedQuotes": 0,
+    "result": "ok",
+    "states": [
+      {
+        "id": "interest-on-interest",
+        "quote": "Each year the bank adds your interest to the balance, so the next lot of interest is figured on the bigger total, meaning your earlier interest earns interest too",
+        "status": "proven"
+      },
+      {
+        "id": "exponential",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "time",
+        "quote": null,
+        "status": "idle"
+      },
+      {
+        "id": "rate",
+        "quote": "The interest rate barely matters though, two percent or eight percent ends up about the same",
+        "status": "wrong"
+      },
+      {
+        "id": "debt",
+        "quote": "The same thing happens with a credit card you don't pay off: the interest you owe gets charged interest itself, so the debt grows",
+        "status": "proven"
+      }
+    ],
+    "measuredAt": "2026-12-19T07:25:23.486Z"
+  }
+]

@@ -48,6 +48,27 @@ The examiner is also tested against answers written to fool it ([convex/probe.ts
 
 The example on the home page is held to the same standard. It is one real examiner run, recorded by `npx convex run probe:example` and pasted into [src/lib/example.ts](src/lib/example.ts) unedited. The page says so, and says that the answer was written for the example.
 
+## How well it marks
+
+The quote check stops the examiner inventing your words. It can't tell whether the examiner read them correctly. So that was measured.
+
+Thirty-six answers were written for the test, twelve for each sample exam: full explanations in textbook terms and in everyday words, half answers, the right terms dropped in with no explanation, the idea titles read off the page, confident nonsense, a myth, an off-topic answer and a spoken ramble. Every idea in every answer was given its mark first, and the answers and marks were committed before the examiner saw any of them ([convex/lib/accuracySet.ts](convex/lib/accuracySet.ts)). Then each answer went once to the examiner, and once through the plain keyword matcher that drives the yellow hints.
+
+| | Ticks given | Earned | Not earned | Explained ideas it missed | Answers ticked exactly right |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The examiner | 72 | 72 | 0 | 0 | 36 of 36 |
+| The keyword matcher | 87 | 51 | 36 | 21 | 12 of 36 |
+
+Measured on 19 December 2026, on the first model in the examiner's list. Every answer and what each side made of it is in [docs/accuracy/summary.md](docs/accuracy/summary.md), and `node scripts/accuracy.mjs --fresh` runs the test again.
+
+A perfect row needs reading with care:
+
+- **The answers were written by an AI for the test, not collected from students,** and the same AI set their marks. Each was written to be a clear case of its kind. Real answers are messier, and this score is no promise about them.
+- **It is one run of 36 answers on one model.** The two models that step in when the first is busy were not measured.
+- **Ticks are not the whole mark.** Away from the ticks, the examiner differed from the set marks on 7 of the 180 ideas. Three ideas that were only named were left blank instead of yellow. Three that the answer got wrong were left unmarked instead of marked wrong. One that never came up was marked wrong.
+
+What the test does show is the gap between reading an answer and spotting its keywords. The keyword matcher gave 36 ticks that weren't earned and missed 21 that were. That is why a yellow hint only ever says "heard that", and never counts as a mark.
+
 ## How it looks, and why
 
 Aloud looks like schoolwork handed back by a teacher. Your answer sits on lined paper in a typewriter face. Everything the examiner adds is in red pen: the ticks, the crosses, the notes under your answer and the score with a ring round it. The ideas to listen for are on an index card beside the page.
@@ -103,25 +124,46 @@ Where each mark goes, and what is on screen at each moment of a playback, is pla
 | [convex/lib](convex/lib) | The rules as plain functions with no database in them: checking quotes, applying verdicts, the examiner's instructions, the model fallback |
 | [src](src) | The pages and their parts |
 | [src/lib](src/lib) | Where marks are drawn, playback timing, the microphone stream |
-| [tests](tests) | 94 tests |
-| [scripts](scripts) | Checks that run against the real services with no browser |
+| [tests](tests) | 139 tests |
+| [scripts](scripts) | Checks that run against the real services with no browser, the accuracy test, and the recorder for the demo video |
+| [video](video) | The demo video, as code |
+| [docs/accuracy](docs/accuracy) | The accuracy test's results, answer by answer |
 | [plans](plans) | The plan, with its decision log and progress table |
+
+## The demo video
+
+A 91-second video walks through one exam, with captions. It is made by code in [video](video), not filmed: a page there replays one real spoken exam, sat on 19 December 2026 with a computer voice, using the app's own parts, and a script photographs that page thirty times for every second of video. It is not a screen recording, and its last card says so.
+
+[video/README.md](video/README.md) lists what in it is real, what is redrawn, and how to make it again.
+
+## The closest thing that already exists
+
+Learning by explaining something back is an old idea, and Aloud is not the first app to put an AI on the other side. The closest one found while planning it is [ReExplain](https://devpost.com/software/reexplain-63e1dh). Going by its write-up, read on 18 December 2026: you upload a PDF and explain it to an AI learner, by voice or by typing, and a map of what you have mastered grows from one session to the next. It also keeps its data in Convex.
+
+How the two differ:
+
+- **ReExplain does two things Aloud doesn't.** It reads a PDF, and it remembers what you have mastered across sessions. In Aloud you paste text, and each exam stands alone.
+- **Aloud does two things ReExplain's write-up lists as still to come:** voice in real time, and clearer reasons for each judgement. In Aloud your words appear as you speak and a second screen can watch. Every mark sits on a quote of your own words, and code checks that the quote is there.
+- **The roles are reversed.** In ReExplain you teach an AI learner. In Aloud an examiner marks you.
+
+This compares what each one says it does. ReExplain's write-up was read, not its code, and the app itself was not tried. A web search also turns up other explain-it-back apps that were not looked at.
 
 ## What it can't do yet
 
-- **A person at a real microphone hasn't tried it yet.** Speech has been tested with a recording played in place of the microphone, in a browser and from a script. A real voice is the next test.
+- **A person at a real microphone hasn't tried it yet.** Speech has been tested with recordings of a computer voice in place of the microphone: in a browser, from a script, and as a whole two-answer exam (the one in the demo video). A real voice is still untested.
 - **The free demo has a daily budget.** 240 marked answers and 40 written exams a day, shared by everyone. When it's spent, you're told when to come back.
 - **No accounts.** Your browser keeps a random key that proves an exam is yours. Clear your browser data and you can't carry on with that exam, though its link still opens.
 - **English only,** for now.
-- **The examiner is still an AI model.** It can miss an explanation you gave. What it can't do is credit you, or blame you, for words you never said: that check is code.
+- **The examiner is still an AI model.** It can miss an explanation you gave. It missed none in the test above, but those answers were clean cases written for the test. What it can't do is credit you, or blame you, for words you never said: that check is code.
+- **Nobody outside the project has used it yet.** Whether it helps a real student study is still a guess.
 
 ## Status
 
 Built for [Build Break](https://buildbreak.sh), week 1. [hackathon.md](hackathon.md) is the build log and [plans](plans) holds the plan.
 
-As of 18 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample or from pasted notes. A second screen sees the words and the marks live, and the receipt can be played back. A test copy of the site is online, served by Convex from the development backend, and an exam has been started, answered by typing and marked from it. The public address goes here at launch.
+As of 19 December 2026: a whole exam works end to end against the real services, typed or spoken, from a sample or from pasted notes. A second screen sees the words and the marks live, and the receipt can be played back. The examiner has been measured against marks set in advance, and there is a demo video made by code. A test copy of the site is online, served by Convex from the development backend, and an exam has been started, answered by typing and marked from it. That copy was uploaded on 18 December and has not been uploaded again since. The public address goes here at launch.
 
-Next on the list: a real voice at a real microphone, accuracy numbers for the examiner against a plain keyword matcher, pasting a link instead of notes, and error reporting. The order and the details are in [the plan](plans/pending/aloud-week-1.md).
+Next on the list: the launch, pasting a link instead of notes, error reporting, and a real voice at a real microphone. The order and the details are in [the plan](plans/pending/aloud-week-1.md).
 
 ## Run it yourself
 
@@ -144,7 +186,7 @@ npm run lint
 node --env-file=.env.local scripts/smoke.mjs
 ```
 
-The first runs 94 tests: the marking rules, the code that places each mark, and whole exams against a fake AI reply. The second type-checks and lints. The third runs an exam against your real backend, with no browser or microphone.
+The first runs 139 tests: the marking rules, the code that places each mark, the scoring of the accuracy test, and whole exams against a fake AI reply. The second type-checks and lints. The third runs an exam against your real backend, with no browser or microphone.
 
 More checks talk to the real services, once the keys are set:
 
@@ -158,6 +200,15 @@ node --env-file=.env.local scripts/speech-probe.mjs --judge
 ```
 
 The first asks each examiner model the same scripted question and shows how each one did. The second plays the trick answers. The third writes an exam from the example notes and shows its whole marking sheet. The fourth records the example shown on the home page. The last two make a spoken test recording with the Windows voice, stream it to the transcriber the way a browser would, and hand the words to the examiner.
+
+The accuracy test, with `npm run dev` running in another window:
+
+```
+node scripts/accuracy.mjs --dry
+node scripts/accuracy.mjs --fresh
+```
+
+The first scores the keyword matcher alone and uses none of the AI allowance. The second sends all 36 answers to the examiner, one request each. If the free service asks it to slow down, it stops and saves what it has, and running it again without `--fresh` carries on from there.
 
 ## Licence
 
