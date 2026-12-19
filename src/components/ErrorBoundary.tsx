@@ -16,6 +16,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     return { failed: true };
   }
 
+  // The error report is sent from main.tsx (onCaughtError), not here, so it
+  // is sent only once.
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error("Aloud: the page hit an error", error, info.componentStack);
   }

@@ -23,6 +23,8 @@ const app = defineApp({
     JUDGE_MODELS: v.optional(v.string()),
     /** Reads a web page as text, for exams made from a link (Firecrawl). */
     FIRECRAWL_API_KEY: v.optional(v.string()),
+    /** Where the page sends error reports (Sentry). Public by design, not a secret. */
+    SENTRY_DSN: v.optional(v.string()),
   },
 });
 

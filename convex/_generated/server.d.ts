@@ -34,6 +34,7 @@ type Env = {
   readonly FIRECRAWL_API_KEY: string | undefined;
   readonly GROQ_API_KEY: string | undefined;
   readonly JUDGE_MODELS: string | undefined;
+  readonly SENTRY_DSN: string | undefined;
 };
 
 /**

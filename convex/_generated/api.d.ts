@@ -29,6 +29,7 @@ import type * as lib_text from "../lib/text.js";
 import type * as live from "../live.js";
 import type * as model from "../model.js";
 import type * as probe from "../probe.js";
+import type * as reporting from "../reporting.js";
 import type * as sessions from "../sessions.js";
 import type * as usage from "../usage.js";
 import type * as voice from "../voice.js";
@@ -61,6 +62,7 @@ declare const fullApi: ApiFromModules<{
   live: typeof live;
   model: typeof model;
   probe: typeof probe;
+  reporting: typeof reporting;
   sessions: typeof sessions;
   usage: typeof usage;
   voice: typeof voice;
