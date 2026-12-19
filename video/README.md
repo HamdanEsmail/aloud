@@ -2,10 +2,22 @@
 
 A 91-second video of Aloud with its captions drawn in. It is made by code in this folder, not filmed or edited by hand, so it can be made again whenever the app changes.
 
-The finished files are not kept in the repository. Running the render writes them to `video/out/`:
+Running the render writes the finished files to `video/out/`, which is not kept in the repository:
 
 - `aloud-demo.mp4`, 1920 by 1080, 30 pictures a second, no sound
 - `aloud-demo.srt` and `aloud-demo.vtt`, the same captions as text, for players that show their own
+
+Two small copies made from that file are kept in `docs/`, for the main README:
+
+- `docs/aloud-demo.mp4`, the whole video at 1280 by 720
+- `docs/demo.gif`, 20 seconds of the exam scene, 800 pixels wide, ten pictures a second
+
+They are cut with the `ffmpeg` that `npm install` puts in this folder, at `node_modules/ffmpeg-static/`:
+
+```
+ffmpeg -i out/aloud-demo.mp4 -vf "scale=1280:-2:flags=lanczos" -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -movflags +faststart -an ../docs/aloud-demo.mp4
+ffmpeg -ss 20.6 -t 19.7 -i out/aloud-demo.mp4 -vf "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" ../docs/demo.gif
+```
 
 ## What is real in it
 

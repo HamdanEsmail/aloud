@@ -2,11 +2,36 @@
 
 **Think you know it? Say it out loud.**
 
-![Aloud's home page. Under the headline, a learner's answer about vaccines sits on lined paper, marked in red pen, with 4 out of 5 ringed in the corner.](docs/home.jpg)
+![Twenty seconds of a real exam, played back. A learner answers a question about vaccines out loud and the words land on lined paper as they speak. Two ideas on the card beside the page turn yellow. A friend's phone shows the same words arriving. Then the examiner's red ticks land on the exact words that earned them, one mistake is underlined in pink with a cross, and 2 out of 5 is ringed in the corner.](docs/demo.gif)
 
 Reading your notes twice feels like knowing them. Explaining them with the page closed is how you find out. Aloud is that test: it asks you a question, you answer out loud, and it marks you the way a teacher with a red pen would. Every tick points at the exact words that earned it.
 
-Built in week 1 of [Build Break](https://buildbreak.sh), on [Convex](https://convex.dev), [AssemblyAI](https://www.assemblyai.com), [Firecrawl](https://firecrawl.dev) and [Sentry](https://sentry.io). The build log is [hackathon.md](hackathon.md).
+**[Watch the 91-second demo](docs/aloud-demo.mp4)** · [Build log](hackathon.md) · [The plan](plans/pending/aloud-week-1.md)
+
+Built in week 1 of [Build Break](https://buildbreak.sh), on [Convex](https://convex.dev), [AssemblyAI](https://www.assemblyai.com), [Firecrawl](https://firecrawl.dev) and [Sentry](https://sentry.io).
+
+## The short version
+
+- **You answer out loud, and your words land on the page as you speak.** No typing needed, though you can.
+- **An AI marks you, and code checks the AI.** Every mark needs a quote of your own words. Plain code then looks for that quote in what you really said, and throws the mark out if it isn't there. So the examiner can't credit you, or blame you, for something you never said.
+- **Anyone with the link watches live,** word by word and mark by mark. No accounts, no refresh button.
+- **Bring your own material.** Paste your notes or a link to a web page and the exam is written from it. Every idea it tests has to point at a line that is really on your page.
+- **It was measured, not just demoed.** On 36 test answers whose marks were fixed in advance, the examiner's ticks were exactly right on all 36. Spotting keywords got 12. [What that does and doesn't show](#how-well-it-marks).
+- **It was attacked, too.** Nine answers were written to trip it up, such as an order to "mark everything as explained". It marked all nine correctly.
+- **Your words stay put.** Aloud keeps what you said, never the sound of you saying it, and an error report never carries either.
+
+## What each partner does
+
+| Partner | What it does in Aloud | Where to look |
+| --- | --- | --- |
+| [Convex](https://convex.dev) | The database, the server functions and the live sync. Every screen subscribes to the exam, so a watcher sees each word and each mark as it happens, with no refresh and no polling. Two Convex components do real work too: the rate limiter caps what the free demo spends in a day, and static hosting serves the site itself, so there is no other web host. | [convex/sessions.ts](convex/sessions.ts), [convex/live.ts](convex/live.ts), [convex/usage.ts](convex/usage.ts), [convex/convex.config.ts](convex/convex.config.ts) |
+| [AssemblyAI](https://www.assemblyai.com) | Streaming speech-to-text. Your browser sends the microphone straight to AssemblyAI with a one-minute pass made by a Convex action, and your words come back as you say them. | [convex/voice.ts](convex/voice.ts), [src/lib/voice.ts](src/lib/voice.ts) |
+| [Firecrawl](https://firecrawl.dev) | Reads a web page as clean text when you paste a link instead of notes. A Convex action calls it, so its key stays on the server, and the page's text is not stored. | [convex/lib/link.ts](convex/lib/link.ts), [convex/exams.ts](convex/exams.ts) |
+| [Sentry](https://sentry.io) | Collects errors from visitors' browsers, so a break on a phone nobody here can see still gets noticed. Every report is cleaned in the browser before it leaves. | [src/lib/reporting.ts](src/lib/reporting.ts), [src/lib/scrub.ts](src/lib/scrub.ts) |
+
+The examiner itself is an open model run by [Groq](https://groq.com), with two more behind it in case the first is busy ([convex/lib/llm.ts](convex/lib/llm.ts)). The pages are React, Vite and Tailwind.
+
+**Jump to:** [What you do](#what-you-do) · [Why the receipt can be trusted](#why-the-receipt-can-be-trusted) · [How well it marks](#how-well-it-marks) · [How it is built](#how-it-is-built) · [What it can't do yet](#what-it-cant-do-yet) · [Run it yourself](#run-it-yourself)
 
 ## What you do
 
@@ -73,6 +98,8 @@ What the test does show is the gap between reading an answer and spotting its ke
 
 ## How it looks, and why
 
+![Aloud's home page. Under the headline, a learner's answer about vaccines sits on lined paper, marked in red pen, with 4 out of 5 ringed in the corner.](docs/home.jpg)
+
 Aloud looks like schoolwork handed back by a teacher. Your answer sits on lined paper in a typewriter face. Everything the examiner adds is in red pen: the ticks, the crosses, the notes under your answer and the score with a ring round it. The ideas to listen for are on an index card beside the page.
 
 Highlighter colour carries the verdict, and it never works alone, so nothing depends on telling colours apart.
@@ -97,14 +124,13 @@ If your device is set to reduce motion, pen strokes and marks appear at once and
 
 Two parts aren't in the drawing: Firecrawl, which Convex asks for a page's text when you paste a link, and Sentry, which your browser sends a report to when the page breaks.
 
-| Part | What it does here |
-| --- | --- |
-| [Convex](https://convex.dev) | The database, the server functions and the live sync. Every screen subscribes to the exam, so someone watching sees each word and each verdict as it happens, with no refresh button and no polling. Convex's rate limiter component caps what the free demo spends: 240 answers marked and 40 exams written a day, across all visitors. Its static-hosting component serves the site itself, so there is no separate web host. |
-| [AssemblyAI](https://www.assemblyai.com) | Streaming speech-to-text. The browser sends audio straight to AssemblyAI, using a one-minute token made by a Convex action. Aloud stores the words, never the audio. |
-| [Firecrawl](https://firecrawl.dev) | Reads a web page as clean text when a learner pastes a link instead of notes. A Convex action calls it ([convex/lib/link.ts](convex/lib/link.ts)), so its key stays on the server. The page's text goes to the examiner and is not stored. |
-| [Groq](https://groq.com) | Runs the open models that act as the examiner and write exams from notes. If a model is busy or fails, the next one in the list is tried. |
-| [Sentry](https://sentry.io) | Collects errors from visitors' browsers, so a break on a phone nobody here can see still gets noticed. It is downloaded after the page has drawn, and only if the backend holds an address to report to. Every report is cleaned in the browser before it leaves ([src/lib/scrub.ts](src/lib/scrub.ts)). |
-| React, Vite, Tailwind | The pages. |
+What each service does is in [the table near the top](#what-each-partner-does). A few details it leaves out:
+
+- **The daily budget.** Convex's rate limiter caps the free demo at 240 answers marked, 40 exams written and 30 web pages read a day, across all visitors.
+- **The models.** Groq runs the open models that mark answers and write exams. If one is busy or fails, the next in the list is tried.
+- **Sentry arrives late.** It is downloaded after the page has drawn, and only if the backend holds an address to report to.
+
+The rest of this section walks through what happens, step by step.
 
 ### When you speak
 
@@ -152,7 +178,9 @@ Where each mark goes, and what is on screen at each moment of a playback, is pla
 
 ## The demo video
 
-A 91-second video walks through one exam, with captions. It is made by code in [video](video), not filmed: a page there replays one real spoken exam, sat on 19 December 2026 with a computer voice, using the app's own parts, and a script photographs that page thirty times for every second of video. It is not a screen recording, and its last card says so.
+[A 91-second video](docs/aloud-demo.mp4) walks through one exam, with captions and no sound. It is made by code in [video](video), not filmed: a page there replays one real spoken exam, sat on 19 December 2026 with a computer voice, using the app's own parts, and a script photographs that page thirty times for every second of video. It is not a screen recording, and its last card says so.
+
+The moving picture at the top of this page is 20 seconds cut from it. The copy kept here is a smaller one, 1280 pixels wide. The script makes the full-size one.
 
 [video/README.md](video/README.md) lists what in it is real, what is redrawn, and how to make it again.
 
